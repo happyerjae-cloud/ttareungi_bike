@@ -2,19 +2,33 @@ const pages={brand:'브랜드 스토리',stations:'대여소 찾기',course:'라
 const nav=document.querySelector('#nav'),viewHome=document.querySelector('#view-home'),page=document.querySelector('#view-page'),viewBrand=document.querySelector('#view-brand'),menu=document.querySelector('#menu');
 
 /* GNB 로그인 (시안용: 실제 인증 없음, 새로고침하면 초기화) */
-const demoId='bike_rider01';
+let userId='';
 let loggedIn=false;
+const userIcon=d=>`<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON_ME='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 4-6 8-6s8 2 8 6';
+const ICON_IN='M14 4h5v16h-5M4 12h11M11 8l4 4-4 4';
+const ICON_OUT='M10 4H5v16h5M9 12h11M16 8l4 4-4 4';
 function drawLogin(){
-  document.querySelectorAll('.login').forEach(b=>{b.textContent=loggedIn?'로그아웃':'로그인';b.setAttribute('aria-label',loggedIn?'로그아웃':'로그인 (시안용)')});
-  document.querySelectorAll('.my-link').forEach(a=>{a.hidden=!loggedIn;a.innerHTML=`<b>${demoId}</b>님 <span>마이페이지</span>`;
+  document.querySelectorAll('.login').forEach(b=>{b.innerHTML=userIcon(loggedIn?ICON_OUT:ICON_IN)+(loggedIn?'로그아웃':'로그인');b.setAttribute('aria-label',loggedIn?'로그아웃':'로그인 (시안용)')});
+  document.querySelectorAll('.um-name').forEach(p=>{p.hidden=!loggedIn;p.innerHTML=`<b>${userId}</b>님`});
+  document.querySelectorAll('.my-link').forEach(a=>{a.hidden=!loggedIn;a.innerHTML=a.classList.contains('um')?`${userIcon(ICON_ME)}마이페이지`:`<b>${userId}</b>님 <span>마이페이지</span>`;
     const on=location.hash==='#mypage';a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
 }
 document.addEventListener('click',e=>{
   if(!e.target.closest('.login,.login-cta'))return;
-  loggedIn=!loggedIn;
+  if(!loggedIn){ // 로그인 화면으로
+    nav.className='';menu.setAttribute('aria-expanded',false);
+    location.hash='#login';
+    return;
+  }
+  loggedIn=false;userId='';
   drawLogin();
   if(location.hash==='#mypage')render(); // 마이페이지 내용도 함께 갱신
 });
+function signIn(id){
+  loggedIn=true;userId=id;
+  location.hash='#mypage';
+}
 /* 03 모바일 메뉴 */
 menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'));
 
@@ -201,9 +215,10 @@ function render(){
   destroyStations();
   closePay();
   let [k,v]=location.hash.slice(1).split('/');
-  if(!pages[k]&&k!=='mypage')k='home';
+  if((k==='login'||k==='signup')&&loggedIn){location.replace('#mypage');return}
+  if(!pages[k]&&!['mypage','login','signup'].includes(k))k='home';
   nav.className='';menu.setAttribute('aria-expanded',false);
-  nav.innerHTML=Object.entries(pages).map(([id,n])=>`<a class="${id===k?'on':''}" ${id===k?'aria-current="page"':''} href="#${id}">${n}</a>`).join('')+'<a class="app m my-link" href="#mypage" hidden></a><button type="button" class="app m login"></button>';drawLogin();
+  nav.innerHTML='<div class="nav-user"><p class="um-name" hidden></p><a class="um my-link" href="#mypage" hidden></a><button type="button" class="um login"></button></div>'+Object.entries(pages).map(([id,n])=>`<a class="${id===k?'on':''}" ${id===k?'aria-current="page"':''} href="#${id}">${n}</a>`).join('');drawLogin();
   const i=[0,1,2,3].includes(+v)&&v!==undefined&&v!==''?+v:0;
   viewHome.hidden=k!=='home';viewBrand.hidden=k!=='brand';page.hidden=k==='home'||k==='brand';
   if(k==='home')homeStory.hidden=!firstView; // 첫 접속이 아니면 스토리 없이 GNB·히어로부터
@@ -215,8 +230,11 @@ function render(){
   }else if(k==='stations'){
     page.innerHTML=stationsHtml();
     initStations(page);
+  }else if(k==='login'||k==='signup'){
+    page.innerHTML=k==='login'?loginHtml():signupHtml();
+    initAuth(page,signIn);
   }else if(k==='mypage'){
-    page.innerHTML=mypageHtml(loggedIn?demoId:'');
+    page.innerHTML=mypageHtml(loggedIn?userId:'');
     initMypage(page);
   }else if(k==='course'){
     page.innerHTML=courseHtml(v);

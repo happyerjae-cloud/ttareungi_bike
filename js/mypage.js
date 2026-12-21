@@ -18,7 +18,7 @@ const stationName = id => (stationById.get(id) || {}).name || '대여소';
 function mypageHtml(userId) {
   if (!userId) {
     return `<section class="my-empty"><h2>마이페이지</h2><p>로그인하면 이용권과 이용내역, 라이딩 기록을 볼 수 있어요.</p>
-      <button type="button" class="btn login-cta">로그인하기 (시안)</button></section>`;
+      <button type="button" class="btn login-cta">로그인하기</button></section>`;
   }
   const used = 12, total = 30;
   return `<section class="my">

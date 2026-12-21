@@ -80,6 +80,7 @@ function stationsHtml() {
 }
 
 let stationMap = null;
+let openStationId = null; // 홈에서 고른 대여소를 전체 지도에서 이어서 보여 줍니다.
 function destroyStations() {
   if (stationMap) { stationMap.remove(); stationMap = null; }
 }
@@ -375,12 +376,123 @@ function initStations(root) {
     }).addTo(stationMap);
     L.control.zoom({ position: 'bottomright' }).addTo(stationMap);
     stationMap.on('moveend', () => drawMarkers());
-    moveTo(origin);
-    draw();
-    findMe(false);
+    if (openStationId !== null) {
+      const id = openStationId;
+      openStationId = null;
+      origin = stationById.get(id).pos;
+      base.textContent = `${stationById.get(id).name} 기준 · 가까운 순`;
+      pick(id);
+    } else {
+      moveTo(origin);
+      draw();
+      findMe(false);
+    }
   }).catch(() => {
     if (!app.isConnected) return;
     app.querySelector('#map').innerHTML = '<p class="map-error">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. 대여소 목록은 계속 이용할 수 있어요.</p>';
     findMe(false);
   });
 }
+
+/* 홈: 내 주변 대여소 (가까운 3곳 + 작은 지도) */
+function initHomeStations() {
+  const root = document.querySelector('.near');
+  if (!root) return;
+  const list = root.querySelector('.near-list');
+  const input = root.querySelector('input');
+  const base = root.querySelector('.near-base');
+  const locate = root.querySelector('.near-locate');
+  const box = root.querySelector('.near-map');
+  let origin = DEFAULT_POS, picked = null, map = null, markers = [], me = null, started = false;
+
+  const meters = (a, b) => {
+    const rad = Math.PI / 180;
+    const x = (b[1] - a[1]) * rad * Math.cos((a[0] + b[0]) * rad / 2);
+    return Math.hypot(x, (b[0] - a[0]) * rad) * 6371000;
+  };
+  const distText = m => m < 1000 ? `${Math.round(m / 10) * 10}m` : `${(m / 1000).toFixed(1)}km`;
+  const nearest = () => {
+    const q = input.value.trim();
+    return stationList
+      .filter(s => s.name.includes(q) || s.gu.includes(q))
+      .map(s => ({ ...s, d: meters(origin, s.pos) }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 3);
+  };
+
+  function draw(move = true) {
+    const items = nearest();
+    if (!items.some(s => s.id === picked)) picked = items.length ? items[0].id : null;
+    list.innerHTML = items.map(s => `
+      <li><button type="button" class="${s.id === picked ? 'on' : ''}" data-near="${s.id}" aria-pressed="${s.id === picked}">
+        <span><b>${s.name}</b><small>${s.gu} · ${distText(s.d)}</small></span>
+        <em class="${s.count ? '' : 'zero'}">${s.count}대</em>
+      </button></li>`).join('') || '<li class="empty">일치하는 대여소가 없어요. 다른 이름이나 자치구를 입력해 주세요.</li>';
+    if (!map) return;
+    markers.forEach(m => m.remove());
+    markers = items.map(s => L.marker(s.pos, {
+      title: `${s.name}, ${s.count}대`,
+      zIndexOffset: s.id === picked ? 1000 : 0,
+      icon: L.divIcon({
+        className: 'st-pin-wrap',
+        html: `<span class="st-pin${s.count ? '' : ' zero'}${s.id === picked ? ' selected' : ''}"><i>${s.count}</i></span>`,
+        iconSize: [40, 48],
+        iconAnchor: [20, 46]
+      })
+    }).addTo(map).on('click', () => { picked = s.id; draw(false); }));
+    if (move && picked !== null) map.setView(stationById.get(picked).pos, 16);
+  }
+
+  function start() {
+    started = true;
+    loadLeaflet().then(() => {
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      // 페이지 스크롤을 가로채지 않도록 휠 확대를 끄고, 터치 기기에서는 끌기도 끕니다.
+      map = L.map(box, { scrollWheelZoom: false, dragging: !touch, touchZoom: !touch }).setView(origin, 16);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(map);
+      draw();
+    }).catch(() => {
+      started = false;
+      box.innerHTML = '<p class="near-error">지도를 불러오지 못했어요. 대여소 목록은 계속 볼 수 있어요.</p>';
+    });
+  }
+
+  list.addEventListener('click', e => {
+    const b = e.target.closest('[data-near]');
+    if (!b) return;
+    picked = +b.dataset.near;
+    draw();
+  });
+  input.addEventListener('input', () => { picked = null; draw(); });
+  root.querySelector('.near-search').addEventListener('submit', e => { e.preventDefault(); picked = null; draw(); });
+  root.querySelector('.near-more').addEventListener('click', () => { openStationId = picked; });
+  locate.addEventListener('click', () => { // 위치 권한은 버튼을 눌렀을 때만 요청
+    const fail = () => { base.textContent = '위치를 확인할 수 없어 여의도 기준으로 보여드려요.'; };
+    if (!navigator.geolocation) return fail();
+    base.textContent = '현재 위치 확인 중…';
+    navigator.geolocation.getCurrentPosition(p => {
+      origin = [p.coords.latitude, p.coords.longitude];
+      base.textContent = '현재 위치 기준';
+      input.value = '';
+      picked = null;
+      if (map) {
+        if (me) me.remove();
+        me = L.marker(origin, { title: '현재 위치', icon: L.divIcon({ className: 'me-pin', iconSize: [18, 18] }) }).addTo(map);
+      }
+      draw();
+    }, fail, { enableHighAccuracy: true, timeout: 8000 });
+  });
+
+  draw();
+  // 화면에 가까워질 때 지도를 불러오고, 다시 보일 때는 크기를 맞춥니다.
+  if (!('IntersectionObserver' in window)) return start();
+  new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) return;
+    if (!started) start();
+    else if (map) map.invalidateSize();
+  }, { rootMargin: '200px' }).observe(box);
+}
+initHomeStations();

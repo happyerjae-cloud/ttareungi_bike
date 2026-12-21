@@ -79,6 +79,28 @@
           <div class="rec-result" aria-live="polite"></div>
         </div>
       </section>
+      <section class="near">
+        <div class="sec-h">
+          <h2>내 주변 대여소</h2>
+          <p>가까운 대여소와 자전거 수를 바로 확인해 보세요.</p>
+        </div>
+        <form class="near-search" role="search">
+          <input type="search" aria-label="대여소 검색" placeholder="대여소 이름, 자치구 검색" autocomplete="off">
+          <button type="submit" class="btn">검색</button>
+        </form>
+        <div class="near-wrap">
+          <div class="near-side">
+            <div class="near-head">
+              <p class="near-base" aria-live="polite">여의도 기준</p>
+              <button type="button" class="near-locate">현재 위치</button>
+            </div>
+            <ul class="near-list"></ul>
+            <a class="btn near-more" href="#stations">전체 지도 보기 →</a>
+            <p class="near-note">대여소 위치는 2026년 6월 기준, 자전거 수는 예시입니다.</p>
+          </div>
+          <div class="near-map" role="application" aria-label="주변 대여소 지도"></div>
+        </div>
+      </section>
       <div class="more">
         <section>
           <div class="sec-h">
@@ -336,6 +358,7 @@
   <script src="js/station-data.js"></script>
   <script src="js/stations.js"></script>
   <script src="js/mypage.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/main.js"></script>
 </body>
 
