@@ -1720,3 +1720,28 @@ header > .app { font-size: 14px; padding: 8px 18px; }
 .hero-text .btn { border: 2px solid transparent; }
 .hero-text .btn.ghost { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.85); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .hero-text .btn.ghost:hover { background: rgba(255,255,255,.3); }
+
+/* 대여소 정보 카드: 왼쪽 패널 / 모바일 바텀시트 안 */
+.st-card { position: relative; flex: none; background: #fff; padding: 16px 18px 18px; border-bottom: 1px solid #dae6df; box-shadow: inset 4px 0 0 var(--btn); }
+.st-card[hidden] { display: none; }
+.st-card h3 { margin: 0 34px 4px 0; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.st-card p { margin: 0; font-size: 13px; }
+.st-card-gu b { color: var(--btn-d); }
+.st-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.st-card dl div { background: var(--mint); border-radius: 12px; padding: 10px 12px; }
+.st-card dt { font-size: 12px; font-weight: bold; color: var(--sub); }
+.st-card dd { margin: 0; font-size: 24px; font-weight: bold; color: var(--btn); line-height: 1.3; }
+.st-card dd.zero { color: #b3261e; }
+.st-card dd small { font-size: 13px; margin-left: 3px; color: var(--ink); }
+.st-card-time { font-size: 12px !important; color: var(--sub); margin-bottom: 12px !important; }
+.st-card .btn { display: block; text-align: center; border: 0; padding: 11px; }
+.st-card-x { position: absolute; right: 8px; top: 8px; width: 32px; height: 32px; border-radius: 50%; font-size: 22px; line-height: 1; color: var(--sub); }
+.st-card-x:hover { background: #eef2f0; }
+@media (max-width: 850px) {
+  .st-card { padding: 10px 16px 12px; overflow-y: auto; max-height: 60%; }
+  .st-card h3 { font-size: 16px; }
+  .st-card dl { margin: 8px 0; }
+  .st-card dd { font-size: 20px; }
+  .st-card-time { margin-bottom: 8px !important; }
+  .st-card .btn { padding: 9px; }
+}

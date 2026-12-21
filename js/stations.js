@@ -151,7 +151,7 @@ function initStations(root) {
   const base = app.querySelector('.map-base');
   const locate = app.querySelector('.map-locate');
 
-  let origin = DEFAULT_POS, filter = 'all', picked = null, markers = [], me = null;
+  let origin = DEFAULT_POS, filter = 'all', picked = null, markers = [], me = null, hasLoc = false;
   let favs = [];
   try { favs = JSON.parse(localStorage.getItem('favStations')) || []; } catch (e) { /* 저장소를 못 쓰면 이번 방문에만 유지 */ }
 
@@ -228,7 +228,40 @@ function initStations(root) {
     const items = visible();
     drawList(items);
     drawMarkers(items);
+    drawCard();
   }
+
+  /* 대여소 정보 카드: 지도의 핀이나 목록에서 대여소를 고르면 나타납니다.
+     반납 가능 자리와 업데이트 시각은 대여소 번호로 만든 예시 값입니다. */
+  const card = document.createElement('section');
+  card.className = 'st-card';
+  card.hidden = true;
+  card.setAttribute('aria-label', '대여소 정보');
+  list.before(card); // 왼쪽 패널(모바일은 바텀시트) 안, 검색창 아래에 표시
+  function drawCard() {
+    const s = picked === null ? null : stationById.get(picked);
+    card.hidden = !s;
+    if (!s) return;
+    const dock = 2 + (s.id * 7) % 13;
+    const ago = 1 + s.id % 5;
+    const route = 'https://www.google.com/maps/dir/?api=1&travelmode=bicycling'
+      + (hasLoc ? `&origin=${origin[0]},${origin[1]}` : '') + `&destination=${s.pos[0]},${s.pos[1]}`;
+    card.innerHTML = `
+      <button type="button" class="st-card-x" aria-label="대여소 정보 닫기">×</button>
+      <h3>${s.name}</h3>
+      <p class="st-card-gu">${s.gu} · ${hasLoc ? '현재 위치에서' : '기준 위치에서'} <b>${distText(distance(origin, s.pos))}</b></p>
+      <dl>
+        <div><dt>대여 가능</dt><dd class="${s.count ? '' : 'zero'}">${s.count}<small>대</small></dd></div>
+        <div><dt>반납 가능</dt><dd>${dock}<small>자리</small></dd></div>
+      </dl>
+      <p class="st-card-time"><time>${ago}분 전 업데이트</time> · 예시 데이터</p>
+      <a class="btn" href="${route}" target="_blank" rel="noopener">길찾기</a>`;
+  }
+  card.addEventListener('click', e => {
+    if (!e.target.closest('.st-card-x')) return;
+    picked = null;
+    draw();
+  });
 
   // 왼쪽 패널에 가려지지 않게 지도의 보이는 영역 가운데로 이동
   function moveTo(pos, zoom = 15) {
@@ -243,7 +276,7 @@ function initStations(root) {
 
   function pick(id) {
     picked = id;
-    if (isMobile() && sheetState === 'full') setSheet('half'); // 지도가 보이게
+    if (isMobile() && sheetState !== 'half') setSheet('half'); // 지도와 정보 카드가 함께 보이게
     draw();
     moveTo(stationById.get(id).pos, 16);
     const li = list.querySelector('.selected');
@@ -262,6 +295,7 @@ function initStations(root) {
       if (!app.isConnected) return;
       locate.classList.remove('busy');
       origin = [p.coords.latitude, p.coords.longitude];
+      hasLoc = true;
       base.textContent = '현재 위치 기준 · 가까운 순';
       if (stationMap) {
         if (me) me.remove();
