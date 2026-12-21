@@ -1288,9 +1288,7 @@ main section>small {
 
 /* 브랜드 스토리: 한 화면씩 넘기기 */
 .sp { scroll-snap-align: start; scroll-snap-stop: always; }
-@media (pointer: coarse) {
-  html.snap { scroll-snap-type: y proximity; }
-}
+/* 터치 기기의 장면 넘김은 js/main.js 가 처리합니다. */
 #home-story .story-dots, .story-skip { visibility: hidden; }
 #home-story.in .story-dots, #home-story.in .story-skip { visibility: visible; }
 .story-skip {
@@ -1554,3 +1552,84 @@ main:has(> #view-home:not([hidden])),
   .sheet-handle { height: 36px; }
   .sheet-handle, .map-base { cursor: grab; }
 }
+
+/* 브랜드 스토리 모바일: 장면 하나가 화면 한 장에 들어오도록 */
+@media (max-width: 850px) and (min-height: 501px) {
+  .sp { height: 100vh; height: 100dvh; min-height: 0; padding: 40px 28px 72px; overflow: hidden; }
+  .sp-in { max-width: 100%; }
+  .sp .eyebrow { margin-bottom: 12px; font-size: 12px; }
+  .sp .big { font-size: clamp(25px, 7.2vw, 36px); }
+  .sp .num { margin-top: 16px; font-size: clamp(34px, 11vw, 56px); }
+  .sp .sub { margin-top: 14px; font-size: 15px; line-height: 1.65; }
+  .sp .sub br, .sp .note-s br { display: none; }
+  .sp .src { margin-top: 8px; font-size: 11px; }
+  .art-l { width: auto; max-width: 60vw; height: min(150px, 18vh); margin-top: 20px; }
+  .sp .scroll { margin-top: 14px; }
+  .sp .scroll:after { height: 22px; }
+  .sp .actions { margin-top: 16px; }
+  .sp .note-s { margin-top: 14px; font-size: 11px; }
+}
+/* 키가 작은 휴대폰에서는 일러스트를 생략 */
+@media (max-width: 850px) and (min-height: 501px) and (max-height: 700px) {
+  .art-l { display: none; }
+}
+
+/* GNB: 마이페이지 링크 */
+.my-link[hidden] { display: none !important; }
+.my-link.head { margin-right: 14px; font-size: 13px; line-height: 1.3; text-align: right; color: var(--sub); white-space: nowrap; }
+.my-link.head b { color: var(--btn); }
+.my-link.head span { display: block; font-size: 15px; font-weight: bold; color: var(--ink); }
+.my-link.head.on span, .my-link.head:hover span { color: var(--btn); text-decoration: underline; text-underline-offset: 5px; }
+@media (min-width: 1101px) and (max-width: 1240px) {
+  header nav { gap: 14px; margin-right: 16px; font-size: 15px; }
+}
+@media (max-width: 1100px) {
+  .my-link.head { display: none; }
+  nav.open .app.m.my-link { order: -2; font-weight: bold; }
+  nav.open .my-link b { color: var(--btn); }
+}
+
+/* 마이페이지 */
+.my-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 40px 0 16px; }
+.my-head h3 { margin: 0; font-size: 22px; }
+.my-tabs { display: flex; gap: 6px; }
+.my-tabs button { border: 1px solid #cfe0d8; border-radius: 20px; padding: 6px 14px; font-size: 14px; }
+.my-tabs button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.my-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.my-stat { border-radius: 20px; padding: 22px; background: var(--mint); }
+.my-stat:nth-child(2) { background: #e8f5ff; }
+.my-stat:nth-child(3) { background: #fff7dc; }
+.my-stat:nth-child(4) { background: var(--ink); color: #fff; }
+.my-stat span { display: block; font-size: 14px; font-weight: bold; }
+.my-stat b { display: block; font-size: clamp(24px, 3vw, 36px); line-height: 1.3; margin: 8px 0 2px; }
+.my-stat b i { font-style: normal; font-size: 16px; margin-left: 3px; }
+.my-stat small { display: block; letter-spacing: 0; color: inherit; opacity: .75; }
+.my-basis { font-size: 13px; margin: 10px 0 0; }
+.my-pass { display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; align-items: center; margin: 0; border: 2px solid var(--btn); background: #fff; }
+.my-pass h4 { margin: 4px 0; font-size: 22px; }
+.my-pass p { margin: 0; }
+.my-dday { font-size: 26px; color: var(--btn); }
+.my-pass progress { grid-column: 1 / -1; width: 100%; height: 10px; accent-color: var(--btn); }
+.my-pass a { font-weight: bold; color: var(--btn); }
+.my-scroll { overflow-x: auto; }
+.my-table { width: 100%; min-width: 640px; border-collapse: collapse; border-top: 2px solid var(--ink); font-size: 14px; }
+.my-table th, .my-table td { border-bottom: 1px solid #dae6df; padding: 12px 8px; text-align: left; }
+.my-table thead th { background: #f4f8f6; }
+.my-empty { text-align: center; }
+@media (max-width: 850px) { .my-stats { grid-template-columns: 1fr 1fr; } .my-stat { padding: 16px; } }
+
+/* GNB: 글자 크기 축소, 마이페이지 한 줄 */
+header nav { font-size: 15px; }
+header > .app { font-size: 14px; padding: 8px 18px; }
+.my-link.head { font-size: 14px; text-align: left; }
+.my-link.head span { display: inline; font-size: 14px; }
+@media (min-width: 1101px) and (max-width: 1240px) {
+  header nav { gap: 12px; margin-right: 14px; font-size: 14px; }
+  .my-link.head { margin-right: 10px; font-size: 13px; }
+  .my-link.head span { font-size: 13px; }
+  header > .app { padding: 7px 12px; }
+  .logo-go { width: 36px; }
+  .logo-bike { width: 122px; }
+  .brand { gap: 10px; }
+}
+@media (max-width: 1100px) { nav.open { font-size: 15px; } }

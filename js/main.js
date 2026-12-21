@@ -4,8 +4,17 @@ const nav=document.querySelector('#nav'),viewHome=document.querySelector('#view-
 /* GNB 로그인 (시안용: 실제 인증 없음, 새로고침하면 초기화) */
 const demoId='bike_rider01';
 let loggedIn=false;
-function drawLogin(){document.querySelectorAll('.login').forEach(b=>{b.innerHTML=loggedIn?`<b>${demoId}</b> 님 · 로그아웃`:'로그인';b.setAttribute('aria-label',loggedIn?`${demoId} 님, 로그아웃`:'로그인 (시안용)')})}
-document.addEventListener('click',e=>{if(e.target.closest('.login')){loggedIn=!loggedIn;drawLogin()}});
+function drawLogin(){
+  document.querySelectorAll('.login').forEach(b=>{b.textContent=loggedIn?'로그아웃':'로그인';b.setAttribute('aria-label',loggedIn?'로그아웃':'로그인 (시안용)')});
+  document.querySelectorAll('.my-link').forEach(a=>{a.hidden=!loggedIn;a.innerHTML=`<b>${demoId}</b>님 <span>마이페이지</span>`;
+    const on=location.hash==='#mypage';a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.login,.login-cta'))return;
+  loggedIn=!loggedIn;
+  drawLogin();
+  if(location.hash==='#mypage')render(); // 마이페이지 내용도 함께 갱신
+});
 /* 03 모바일 메뉴 */
 menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'));
 
@@ -110,20 +119,26 @@ function holdLock(){
   clearTimeout(lockTimer);
   lockTimer=setTimeout(()=>{pageLock=false},Math.max(180,800-(Date.now()-lockStart)));
 }
-function stepStory(dir){
-  if(!storyRoot||reduceMotion.matches)return false;
+function storyTarget(dir){
+  if(!storyRoot)return null;
   const panels=[...storyRoot.querySelectorAll('.sp')];
-  if(!panels.length)return false;
+  if(!panels.length)return null;
   const top=el=>Math.round(el.getBoundingClientRect().top+window.scrollY);
   const points=panels.map(top);
   points.push(top(panels[panels.length-1])+panels[panels.length-1].offsetHeight);
   const y=window.scrollY,first=points[0],last=points[points.length-1];
-  if(dir>0?(y<first-5||y>=last-5):(y<=first+5||y>last+5))return false;
+  if(dir>0?(y<first-5||y>=last-5):(y<=first+5||y>last+5))return null;
   const target=dir>0?points.find(p=>p>y+5):[...points].reverse().find(p=>p<y-5);
-  if(target===undefined||Math.abs(target-y)>window.innerHeight+20)return false; /* 화면보다 긴 장면은 기본 스크롤 */
+  if(target===undefined||Math.abs(target-y)>window.innerHeight+20)return null; /* 화면보다 긴 장면은 기본 스크롤 */
+  return target;
+}
+function stepStory(dir,touch){
+  if(reduceMotion.matches&&!touch)return false;
+  const target=storyTarget(dir);
+  if(target===null)return false;
   if(!pageLock){
     pageLock=true;lockStart=Date.now();
-    window.scrollTo({top:target,behavior:'smooth'});
+    window.scrollTo({top:target,behavior:behavior()});
   }
   holdLock();
   return true;
@@ -133,6 +148,26 @@ window.addEventListener('wheel',e=>{
   if(pageLock){e.preventDefault();holdLock();return}
   if(stepStory(Math.sign(e.deltaY)))e.preventDefault();
 },{passive:false});
+/* 터치: 한 번 밀면(길이·속도와 관계없이) 한 장면만 이동합니다. */
+let swipe=null;
+window.addEventListener('touchstart',e=>{
+  swipe=storyRoot&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,dy:0,take:null}:null;
+},{passive:true});
+window.addEventListener('touchmove',e=>{
+  if(!swipe||e.touches.length!==1)return;
+  const dx=swipe.x-e.touches[0].clientX;
+  swipe.dy=swipe.y-e.touches[0].clientY; // 위로 밀면 +
+  if(swipe.take===null){
+    if(!swipe.dy&&!dx)return;
+    swipe.take=Math.abs(swipe.dy)>=Math.abs(dx)&&(pageLock||storyTarget(Math.sign(swipe.dy)||1)!==null);
+  }
+  if(swipe.take&&e.cancelable)e.preventDefault(); // 관성 스크롤로 여러 장면이 지나가지 않게
+},{passive:false});
+window.addEventListener('touchend',()=>{
+  if(swipe&&swipe.take&&!pageLock&&Math.abs(swipe.dy)>30)stepStory(Math.sign(swipe.dy),true);
+  swipe=null;
+});
+window.addEventListener('touchcancel',()=>{swipe=null});
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,button,a,summary'))return;
   const dir=e.key==='PageDown'||e.key==='ArrowDown'||(e.key===' '&&!e.shiftKey)?1:e.key==='PageUp'||e.key==='ArrowUp'||(e.key===' '&&e.shiftKey)?-1:0;
@@ -166,9 +201,9 @@ function render(){
   destroyStations();
   closePay();
   let [k,v]=location.hash.slice(1).split('/');
-  if(!pages[k])k='home';
+  if(!pages[k]&&k!=='mypage')k='home';
   nav.className='';menu.setAttribute('aria-expanded',false);
-  nav.innerHTML=Object.entries(pages).map(([id,n])=>`<a class="${id===k?'on':''}" ${id===k?'aria-current="page"':''} href="#${id}">${n}</a>`).join('')+'<button type="button" class="app m login"></button>';drawLogin();
+  nav.innerHTML=Object.entries(pages).map(([id,n])=>`<a class="${id===k?'on':''}" ${id===k?'aria-current="page"':''} href="#${id}">${n}</a>`).join('')+'<a class="app m my-link" href="#mypage" hidden></a><button type="button" class="app m login"></button>';drawLogin();
   const i=[0,1,2,3].includes(+v)&&v!==undefined&&v!==''?+v:0;
   viewHome.hidden=k!=='home';viewBrand.hidden=k!=='brand';page.hidden=k==='home'||k==='brand';
   if(k==='home')homeStory.hidden=!firstView; // 첫 접속이 아니면 스토리 없이 GNB·히어로부터
@@ -180,6 +215,9 @@ function render(){
   }else if(k==='stations'){
     page.innerHTML=stationsHtml();
     initStations(page);
+  }else if(k==='mypage'){
+    page.innerHTML=mypageHtml(loggedIn?demoId:'');
+    initMypage(page);
   }else if(k==='course'){
     page.innerHTML=courseHtml(v);
   }else{
