@@ -1,204 +1,340 @@
 <!doctype html>
 <html lang="ko">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>따릉이 · 서울자전거 (리뉴얼 시안)</title>
-<meta name="description" content="개인 포트폴리오용 비공식 따릉이 웹사이트 리뉴얼 시안입니다. 실제 대여와 결제는 공식 서비스에서 진행해 주세요.">
-<style>
-:root{--brand:#00b85c;--btn:#008449;--btn-d:#00683d;--ink:#103d32;--sub:#476459;--ticket:#ffd65a;--map:#79c9f5;--mint:#e8f8ee}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:16px/1.6 'Apple SD Gothic Neo','Noto Sans CJK KR','Malgun Gothic',Arial,sans-serif;letter-spacing:0;word-break:keep-all}
-a{color:inherit;text-decoration:none}
-button,input,summary{font:inherit;color:inherit;letter-spacing:inherit}
-button,summary{cursor:pointer}
-button{background:none;border:none}
-:focus-visible{outline:3px solid #1a73e8;outline-offset:2px;border-radius:6px}
-h1,h2,h3,p{margin:0}
-.skip{position:absolute;left:-999px;top:0;background:#fff;padding:10px 14px;z-index:10}
-.skip:focus{left:8px;top:8px}
-header,section,footer>div,.hero{width:min(1180px,89%);margin:auto}
-header,nav,.brand,.btn,.row,.end{display:flex;align-items:center;justify-content:space-between}
-header{height:84px;font-weight:bold;position:relative}
-nav{gap:clamp(20px,3vw,44px);font-size:17px;margin-left:auto;margin-right:28px}
-nav .app.m{display:none}
-nav a:hover,nav .on,.green{color:var(--btn)}
-nav .on{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:3px}
-.brand{gap:14px;justify-content:flex-start}
-.brand img{display:block;height:auto}
-.logo-go{width:44px}
-.logo-bike{width:150px}
-.brand .bar{width:1px;height:30px;background:#bbcec6}
-.app{border:1px solid #bbcec6;border-radius:30px;padding:11px 24px;font-size:17px;background:#fff;white-space:nowrap}
-.app:hover{background:var(--mint)}
-.app b{color:var(--btn)}
-#menu{display:none}
-.mint{background:#b9d6f1;position:relative;overflow:hidden;min-height:clamp(480px,42vw,640px);display:flex}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% center;display:block}
-.mint:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.8) 0,rgba(0,0,0,0) 60%)}
-.mint .hero{position:relative;z-index:2;display:flex;align-items:center}
-.hero-text{max-width:min(520px,100%)}
-.hero-text h1{color:#fff;font-size:clamp(34px,4.2vw,60px);text-shadow:0 1px 12px rgba(0,0,0,.25)}
-.hero-text .green{color:#00b85c}
-.hero-text p{color:#f2f7f5;margin:14px 0 24px}
-h1{font-size:clamp(42px,4.65vw,68px);letter-spacing:-.02em;line-height:1.26}
-h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.02em;line-height:1.3}
-p{color:var(--sub);margin:16px 0 30px;font-size:18px}
-.btn{display:inline-flex;justify-content:center;gap:10px;border-radius:14px;background:var(--btn);color:#fff;font-size:17px;font-weight:bold;padding:16px 24px}
-.btn:hover{background:var(--btn-d)}
-.btn.yellow{background:var(--ticket);color:var(--ink)}
-.btn.yellow:hover{background:#ffcb2b}
-.btn svg{width:21px}
-.actions{display:flex;gap:12px;flex-wrap:wrap}
-section{padding:62px 0 76px}
-.row{margin-bottom:28px}
-.row a{font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.card,article{border-radius:22px;background:#f4f8f6;padding:25px}
-.card{display:block;transition:transform .2s}
-.card:nth-child(2){background:#fff7dc}
-.card:nth-child(3){background:#e8f5ff}
-.card:nth-child(4){background:var(--mint)}
-.card.cur{outline:3px solid var(--btn);outline-offset:-3px}
-.card b,small{font-size:13px;letter-spacing:.05em;color:var(--btn-d)}
-.card svg{display:block;width:100%;height:130px;margin:6px auto 15px}
-.card h3{font-size:22px}
-.card p,article p{margin:8px 0 0;font-size:16px}
-.card:hover{transform:translateY(-4px)}
-details{border-top:1px solid #dae6df;padding:20px 0}
-summary{font-weight:bold;font-size:19px}
-details p{margin:10px 0 4px}
-footer{background:var(--ink);color:#fff;padding:36px 0;font-size:14px}
-main{min-height:75vh}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-input{border:1px solid #8da79c;padding:15px;border-radius:12px;width:100%;margin-bottom:18px;background:#fff}
-.station{display:flex;justify-content:space-between;width:100%;padding:18px 12px;border-bottom:1px solid #ddd;text-align:left}
-.station.selected{background:var(--mint);color:var(--btn-d)}
-.station b.zero{color:#b3261e}
-.empty{color:var(--sub);padding:18px 12px}
-.map{position:relative;min-height:310px;overflow:hidden;border-radius:20px;background:repeating-linear-gradient(75deg,transparent 0 65px,#fff 66px 78px),repeating-linear-gradient(-14deg,#edf1ea 0 48px,#fff 49px 61px)}
-.map:before{content:'한강';text-align:center;position:absolute;background:var(--map);transform:rotate(-14deg);width:120%;left:-10%;top:46%;line-height:64px}
-.pin{position:absolute;background:var(--btn-d);color:#fff;border-radius:32px;padding:10px 14px;font-weight:bold;border:3px solid #fff}
-.pin.selected{background:var(--ticket);color:var(--ink)}
-.map small{background:#fff;position:absolute;left:12px;bottom:10px;padding:4px;z-index:1}
-article{margin:14px 0}
-article h3{font-size:24px}
-main section>small{display:block;margin-bottom:12px}
-.more{background:#f6f9f7}
-.end{gap:15px;flex-wrap:wrap}
-.tag{display:inline-block;background:#fff;border-radius:20px;padding:2px 10px;margin-top:10px;font-size:13px;color:var(--btn-d);font-weight:bold}
-@media(max-width:850px){
-.grid{grid-template-columns:1fr 1fr;gap:10px}
-.two{grid-template-columns:1fr}
-.mint{display:block;height:560px;min-height:0}
-.mint:before{background:linear-gradient(180deg,rgba(0,0,0,.8) 0,rgba(0,0,0,0) 65%)}
-/* rider_02(1586x992): 인물 중심은 가로 67.6%·맨 아래. 인물을 화면 가운데 아래에 두도록 이미지를 아래 기준으로 배치 */
-.hero-img{--w:max(895px,154vw);top:auto;bottom:0;height:auto;width:var(--w);max-width:none;left:calc(50% - var(--w)*.676)}
-.mint .hero{display:block;text-align:center;margin:0 auto;padding-top:44px}
-.hero-text{max-width:none}
-.actions{justify-content:center}
-nav{display:none;margin:0}
-#login{display:none}
-nav.open .app.m{display:block;order:-1;border:none;text-align:left;padding:4px 0 12px;margin:0;background:none;border-bottom:0}
-nav.open{display:grid;gap:18px;position:absolute;top:68px;background:#fff;width:100%;left:0;padding:24px;z-index:3;box-shadow:0 10px 20px #103d3211}
-header{height:68px}
-#menu{display:block;font-size:34px;line-height:1;padding:6px 10px;margin-left:auto}
-.brand{gap:10px}.logo-go{width:36px}.logo-bike{width:118px}.brand .bar{height:24px}
-section{padding:40px 0}
-.row a{font-size:14px}
-.btn{font-size:15px;padding:14px;gap:6px}
-.card{padding:15px}.card h3{font-size:18px}.card p{font-size:14px}.card svg{height:96px}
-p{font-size:16px}
-.row{gap:10px}
-.hero-text p{margin:12px 0 20px}
-}
-@media(max-width:380px){.btn{padding:12px 9px}.row{flex-wrap:wrap}h1{font-size:36px}}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>따릉이 · 서울자전거 (리뉴얼 시안)</title>
+  <meta name="description" content="개인 포트폴리오용 비공식 따릉이 웹사이트 리뉴얼 시안입니다. 실제 대여와 결제는 공식 서비스에서 진행해 주세요.">
+  <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
-<a class="skip" href="#main">본문 바로가기</a>
-<header>
-  <a class="brand" href="#home" aria-label="따릉이 홈 (Go Seoul · 서울자전거 따릉이)"><img class="logo-go" src="img/goSeoul_logo.png" alt=""><span class="bar" aria-hidden="true"></span><img class="logo-bike" src="img/bike_logo.png" alt="따릉이 SEOUL BIKE"></a>
-  <nav id="nav" aria-label="주요 메뉴"></nav>
-  <button id="login" class="app login" type="button"></button>
-  <button id="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">☰</button>
-</header>
-<main id="main" tabindex="-1"></main>
-<footer><div class="end"><b>서울자전거 따릉이</b><span>개인 포트폴리오용 비공식 리뉴얼 시안 · 실제 대여 및 결제는 공식 서비스에서 진행해 주세요.</span></div></footer>
+  <a class="skip" href="#main">본문 바로가기</a>
 
-<script>
-const pages={stations:'대여소 찾기',guide:'이용 방법',pass:'이용권 안내',help:'자주 묻는 질문'};
-const nav=document.querySelector('#nav'),main=document.querySelector('main'),menu=document.querySelector('#menu');
+  <!-- 헤더 / GNB -->
+  <header>
+    <a class="brand" href="#home" aria-label="따릉이 홈 (Go Seoul · 서울자전거 따릉이)">
+      <img class="logo-go" src="img/goSeoul_logo.png" alt="">
+      <span class="bar" aria-hidden="true"></span>
+      <img class="logo-bike" src="img/bike_logo.png" alt="따릉이 SEOUL BIKE">
+    </a>
+    <nav id="nav" aria-label="주요 메뉴"></nav>
+    <button id="login" class="app login" type="button"></button>
+    <button id="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">☰</button>
+  </header>
 
-/* GNB 로그인 (시안용: 실제 인증 없음, 새로고침하면 초기화) */
-const demoId='bike_rider01';
-let loggedIn=false;
-function drawLogin(){document.querySelectorAll('.login').forEach(b=>{b.innerHTML=loggedIn?`<b>${demoId}</b> 님 · 로그아웃`:'로그인';b.setAttribute('aria-label',loggedIn?`${demoId} 님, 로그아웃`:'로그인 (시안용)')})}
-document.addEventListener('click',e=>{if(e.target.closest('.login')){loggedIn=!loggedIn;drawLogin()}});
-/* 03 모바일 메뉴 */
-menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'));
+  <!-- 본문 -->
+  <main id="main" tabindex="-1">
 
-const shapes=[
-'<rect x="44" y="6" width="66" height="106" rx="13" fill="white"/><path d="M70 16h14M71 102h12"/><g transform="rotate(-13 100 64)"><rect x="58" y="39" width="92" height="54" rx="8" fill="#ffd65a"/><path d="M124 40v53" stroke-dasharray="4 6"/><path d="m76 65 10 10 19-20"/></g>',
-'<path d="M14 41 62 23l47 17 38-16v66l-38 16-47-17-48 17Z" fill="white"/><path d="M62 24v65m47-48v64M18 74l44-18 46 20 36-18" stroke="#79c9f5"/><path d="M86 83Q28 15 86 8q58 7 0 75Z" fill="#00b85c"/><circle cx="86" cy="35" r="11" fill="white"/>',
-'<rect x="44" y="5" width="72" height="110" rx="12" fill="white"/><path d="M71 15h18M76 106h8"/><path d="M58 31h15v15H58zM88 31h15v15H88zM58 68h15v15H58zM88 69h6v13h10M103 66v5"/><path d="M28 57h105" stroke="#00b85c" stroke-width="6"/>',
-'<path d="M48 59V37a31 31 0 0 1 62 0v22" stroke-width="12"/><rect x="34" y="44" width="90" height="65" rx="14" fill="#00b85c"/><path d="m58 75 14 14 27-30" stroke="white" stroke-width="8"/><path d="M130 28l9-10m-4 22 15-2" stroke="#eaac00"/>'];
-const steps=[
-['이용권 준비','따릉이 앱에서 이용할 시간에 맞춰 이용권을 구매하세요.','가끔 탄다면 일일권, 자주 탄다면 정기권을 살펴보세요. 기본시간은 한 번 빌릴 때마다 적용됩니다.'],
-['대여소 찾기','앱 지도에서 가까운 대여소와 대여 가능한 자전거 수를 확인하세요.','출발지와 목적지 주변의 대여소를 모두 찾아두세요. 이동하는 동안 수량이 바뀔 수 있어요.'],
-['QR로 대여','앱에서 대여하기를 누르고 자전거의 QR 코드를 스캔하세요.','카메라 접근을 허용하고 QR 코드를 화면 안에 맞춰 주세요. 잠금이 풀리고 앱에 대여 중으로 표시되는지 확인하세요.'],
-['반납 확인','대여소에 자전거를 세우고 뒷바퀴 잠금장치를 내린 뒤 반납 완료 알림을 확인하세요.','앱에 대여 중으로 표시되면 반납이 끝나지 않았을 수 있어요. 자전거 번호와 대여소 이름을 확인해 고객센터에 문의하세요.']];
-const cardsHtml=cur=>steps.map(([a,b],i)=>`<a class="card${i===cur?' cur':''}" href="#guide/${i}" ${i===cur?'aria-current="step"':''}><b>STEP 0${i+1}</b><svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg><h3>${a}</h3><p>${b}</p></a>`).join('');
+    <!-- 홈 화면 (#home) : 고정 HTML -->
+    <div id="view-home">
+      <!-- 브랜드 스토리: #view-brand 의 장면을 js/main.js 가 복사해 넣습니다 (문구는 #view-brand 한 곳에서만 수정) -->
+      <div id="home-story"></div>
+      <!-- 홈에서는 js/main.js 가 헤더(GNB)를 이 위치(스토리 다음, 히어로 앞)로 옮깁니다 -->
+      <div class="mint">
+        <picture>
+          <source media="(max-width:850px)" srcset="img/rider_02.png">
+          <img class="hero-img" src="img/rider_bg.png" alt="한강변 자전거도로에서 따릉이를 타는 시민" fetchpriority="high">
+        </picture>
+        <div class="hero">
+          <div class="hero-text">
+            <span class="badge"><i></i>서울 시민의 공공자전거 · 리뉴얼 시안</span>
+            <h1>서울을 달리는<br>가장 쉬운 방법,<br><span class="green">따릉이</span></h1>
+            <p>가까운 대여소부터 반납까지 한눈에 확인하세요.</p>
+            <div class="actions">
+              <a class="btn" href="#stations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22Q-3 7 12 2Q27 7 12 22ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"></path></svg>대여소 찾기</a>
+              <a class="btn yellow" href="#pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM15 6V9M15 11V14M15 16V19"></path></svg>이용권 안내</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="rec" id="rec">
+        <div class="sec-h">
+          <h2>따릉이, 이렇게 달려보세요</h2>
+          <p>어떻게 타는지 고르면 어울리는 이용권과 라이딩 경로를 안내해 드려요.</p>
+        </div>
+        <div class="rec-wrap">
+          <form class="rec-form">
+            <fieldset>
+              <legend><i>1</i>어떻게 이용하세요?</legend>
+              <div class="rec-opts">
+              <label class="rec-chip"><input type="radio" name="use" value="short" checked><span><b>하루만 짧게</b><small>역에서 목적지까지 가볍게</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="leisure"><span><b>주말 여유 라이딩</b><small>한강을 천천히 오래</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="week"><span><b>일주일에 여러 날</b><small>짧은 외출이 잦아요</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="commute"><span><b>출퇴근·통학</b><small>한 달 동안 꾸준히</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="long"><span><b>장기간 꾸준히</b><small>일 년 내내 생활 교통</small></span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend><i>2</i>한 번에 얼마나 타세요?</legend>
+              <div class="rec-opts rec-hours">
+              <label class="rec-chip rec-time"><input type="radio" name="hour" value="1" checked><span><b>1시간</b></span></label>
+              <label class="rec-chip rec-time"><input type="radio" name="hour" value="2"><span><b>2시간</b></span></label>
+              <label class="rec-chip rec-time"><input type="radio" name="hour" value="3"><span><b>3시간</b></span></label>
+              </div>
+            </fieldset>
+          </form>
+          <div class="rec-result" aria-live="polite"></div>
+        </div>
+      </section>
+      <div class="more">
+        <section>
+          <div class="sec-h">
+            <h2>따릉이가 처음이세요?</h2>
+            <p>네 장의 그림으로 대여와 반납을 확인하세요.</p>
+          </div>
+          <div class="grid">
+            <a class="card" href="#guide/0">
+              <b>STEP 01</b>
+              <svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="44" y="6" width="66" height="106" rx="13" fill="white"></rect><path d="M70 16h14M71 102h12"></path><g transform="rotate(-13 100 64)"><rect x="58" y="39" width="92" height="54" rx="8" fill="#ffd65a"></rect><path d="M124 40v53" stroke-dasharray="4 6"></path><path d="m76 65 10 10 19-20"></path></g></svg>
+              <h3>이용권 준비</h3>
+              <p>따릉이 앱에서 이용할 시간에 맞춰 이용권을 구매하세요.</p>
+            </a>
+            <a class="card" href="#guide/1">
+              <b>STEP 02</b>
+              <svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 41 62 23l47 17 38-16v66l-38 16-47-17-48 17Z" fill="white"></path><path d="M62 24v65m47-48v64M18 74l44-18 46 20 36-18" stroke="#79c9f5"></path><path d="M86 83Q28 15 86 8q58 7 0 75Z" fill="#00b85c"></path><circle cx="86" cy="35" r="11" fill="white"></circle></svg>
+              <h3>대여소 찾기</h3>
+              <p>앱 지도에서 가까운 대여소와 대여 가능한 자전거 수를 확인하세요.</p>
+            </a>
+            <a class="card" href="#guide/2">
+              <b>STEP 03</b>
+              <svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="44" y="5" width="72" height="110" rx="12" fill="white"></rect><path d="M71 15h18M76 106h8"></path><path d="M58 31h15v15H58zM88 31h15v15H88zM58 68h15v15H58zM88 69h6v13h10M103 66v5"></path><path d="M28 57h105" stroke="#00b85c" stroke-width="6"></path></svg>
+              <h3>QR로 대여</h3>
+              <p>앱에서 대여하기를 누르고 자전거의 QR 코드를 스캔하세요.</p>
+            </a>
+            <a class="card" href="#guide/3">
+              <b>STEP 04</b>
+              <svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M48 59V37a31 31 0 0 1 62 0v22" stroke-width="12"></path><rect x="34" y="44" width="90" height="65" rx="14" fill="#00b85c"></rect><path d="m58 75 14 14 27-30" stroke="white" stroke-width="8"></path><path d="M130 28l9-10m-4 22 15-2" stroke="#eaac00"></path></svg>
+              <h3>반납 확인</h3>
+              <p>대여소에 자전거를 세우고 뒷바퀴 잠금장치를 내린 뒤 반납 완료 알림을 확인하세요.</p>
+            </a>
+          </div>
+        </section>
+      </div>
+      <section>
+        <div class="row">
+          <div>
+            <span class="kicker">SEOUL BIKE MAGAZINE</span>
+            <h2>라이딩 코스 이야기</h2>
+          </div>
+          <a href="#course">전체 코스 보기 →</a>
+        </div>
+        <div class="rail-nav">
+          <button type="button" data-rail="-1" aria-label="이전 코스">‹</button>
+          <button type="button" data-rail="1" aria-label="다음 코스">›</button>
+        </div>
+        <div class="rail" id="rail" tabindex="0" aria-label="라이딩 코스 목록">
+          <a class="mcard" href="#course/0">
+            <div class="art" style="--c1:#ffd8a8;--c2:#ffb26b;--c3:#3b6f8f"><span class="no">01</span><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="300" cy="64" r="30" fill="rgba(255,255,255,.75)"></circle><path d="M0 124C70 100 130 130 200 112S330 96 400 120V200H0Z" fill="rgba(255,255,255,.28)"></path><path d="M0 150C80 134 140 158 220 144S340 134 400 150V200H0Z" fill="rgba(255,255,255,.22)"></path></svg></div>
+            <span class="kicker">여의도 → 반포</span>
+            <h3>한강 석양 코스</h3>
+            <p>해 질 무렵 강을 따라 달리며 서울의 스카이라인을 만나는 가장 클래식한 코스.</p>
+            <div class="meta"><span>약 10km</span><span>1시간 안팎</span><span>난이도 쉬움</span></div>
+          </a>
+          <a class="mcard" href="#course/1">
+            <div class="art" style="--c1:#d6f2c9;--c2:#9fdc9c;--c3:#5fa86a"><span class="no">02</span><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="282" cy="64" r="30" fill="rgba(255,255,255,.75)"></circle><path d="M0 124C70 100 130 130 200 112S330 96 400 120V200H0Z" fill="rgba(255,255,255,.28)"></path><path d="M0 150C80 134 140 158 220 144S340 134 400 150V200H0Z" fill="rgba(255,255,255,.22)"></path></svg></div>
+            <span class="kicker">숲 · 강변</span>
+            <h3>서울숲에서 뚝섬까지</h3>
+            <p>숲길의 초록과 강변의 탁 트임을 한 번에. 처음 타는 사람에게 좋은 완만한 길.</p>
+            <div class="meta"><span>약 6km</span><span>40분 안팎</span><span>난이도 쉬움</span></div>
+          </a>
+          <a class="mcard" href="#course/2">
+            <div class="art" style="--c1:#cfe3f7;--c2:#9cc3ec;--c3:#5d86b8"><span class="no">03</span><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="264" cy="64" r="30" fill="rgba(255,255,255,.75)"></circle><path d="M0 124C70 100 130 130 200 112S330 96 400 120V200H0Z" fill="rgba(255,255,255,.28)"></path><path d="M0 150C80 134 140 158 220 144S340 134 400 150V200H0Z" fill="rgba(255,255,255,.22)"></path></svg></div>
+            <span class="kicker">도심 · 야간</span>
+            <h3>도심 속 청계천 라이딩</h3>
+            <p>빌딩 숲 사이로 흐르는 물길을 따라, 퇴근 후 가볍게 즐기는 도심 코스.</p>
+            <div class="meta"><span>약 8km</span><span>50분 안팎</span><span>난이도 보통</span></div>
+          </a>
+          <a class="mcard" href="#course/3">
+            <div class="art" style="--c1:#d9e6ff;--c2:#8fb2f2;--c3:#4a6fb6"><span class="no">04</span><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="246" cy="64" r="30" fill="rgba(255,255,255,.75)"></circle><path d="M0 124C70 100 130 130 200 112S330 96 400 120V200H0Z" fill="rgba(255,255,255,.28)"></path><path d="M0 150C80 134 140 158 220 144S340 134 400 150V200H0Z" fill="rgba(255,255,255,.22)"></path></svg></div>
+            <span class="kicker">잠실 → 뚝섬</span>
+            <h3>잠실 한강 하프 코스</h3>
+            <p>탁 트인 강과 대형 교량, 고층 타워를 배경으로 달리는 시원한 장거리 코스.</p>
+            <div class="meta"><span>약 12km</span><span>1시간 20분 안팎</span><span>난이도 보통</span></div>
+          </a>
+          <a class="mcard" href="#course/4">
+            <div class="art" style="--c1:#ffe3ec;--c2:#ffb8cf;--c3:#8fc78a"><span class="no">05</span><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="228" cy="64" r="30" fill="rgba(255,255,255,.75)"></circle><path d="M0 124C70 100 130 130 200 112S330 96 400 120V200H0Z" fill="rgba(255,255,255,.28)"></path><path d="M0 150C80 134 140 158 220 144S340 134 400 150V200H0Z" fill="rgba(255,255,255,.22)"></path></svg></div>
+            <span class="kicker">봄 한정</span>
+            <h3>안양천 벚꽃길</h3>
+            <p>벚꽃이 피는 계절에만 열리는 분홍빛 터널. 꽃잎이 날리는 길을 천천히.</p>
+            <div class="meta"><span>약 9km</span><span>1시간 안팎</span><span>난이도 쉬움</span></div>
+          </a>
+          <a class="mcard" href="#course/5">
+            <div class="art" style="--c1:#e2eadf;--c2:#b4c9ad;--c3:#6e8f6a"><span class="no">06</span><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="210" cy="64" r="30" fill="rgba(255,255,255,.75)"></circle><path d="M0 124C70 100 130 130 200 112S330 96 400 120V200H0Z" fill="rgba(255,255,255,.28)"></path><path d="M0 150C80 134 140 158 220 144S340 134 400 150V200H0Z" fill="rgba(255,255,255,.22)"></path></svg></div>
+            <span class="kicker">언덕 · 도전</span>
+            <h3>북한산 둘레 입문</h3>
+            <p>오르막이 있어 더 짜릿한 코스. 체력에 맞춰 구간을 나눠 도전해 보세요.</p>
+            <div class="meta"><span>약 14km</span><span>2시간 안팎</span><span>난이도 어려움</span></div>
+          </a>
+        </div>
+      </section>
+      <div class="more">
+        <section>
+          <div class="faq-wrap">
+            <div class="side">
+              <h2>자주 묻는<br>질문</h2>
+              <p>대여와 반납에서 가장 많이 궁금해하는 내용을 모았어요.</p>
+              <a class="btn" href="#help">전체 질문 보기</a>
+            </div>
+            <div>
+              <details>
+                <summary>처음 빌린 곳에 반납해야 하나요?</summary>
+                <p>다른 따릉이 대여소에도 반납할 수 있어요. 반납 완료 알림까지 꼭 확인하세요.</p>
+              </details>
+              <details>
+                <summary>1시간권은 하루에 한 번만 쓸 수 있나요?</summary>
+                <p>이용권 유효기간에는 기본시간 안에 반납하고 다시 빌릴 수 있어요. 기본시간을 초과하면 추가 요금이 발생할 수 있어요.</p>
+              </details>
+              <details>
+                <summary>반납 알림이 오지 않으면 어떻게 하나요?</summary>
+                <p>앱에서 대여 상태를 확인하세요. 대여 중으로 표시되면 대여소와 자전거 번호를 확인하고 공식 고객센터에 문의하세요.</p>
+              </details>
+              <details>
+                <summary>지도에 보이는 수량은 실제 수량인가요?</summary>
+                <p>이 시안은 예시 데이터를 사용합니다. 실제 대여 가능 수량은 따릉이 앱에서 확인하세요.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section>
+        <div class="cta">
+          <div class="l">
+            <span class="kicker">TTAREUNGI APP</span>
+            <h2>따릉이 앱으로<br>더 가볍게 출발하세요</h2>
+            <p>지도에서 가까운 대여소를 찾고, QR 코드로 바로 대여하세요. 앱에서 대여 가능 수량을 실시간으로 확인할 수 있어요.</p>
+            <div class="stores">
+              <a class="store" href="https://apps.apple.com/kr/" target="_blank" rel="noopener noreferrer" aria-label="App Store에서 다운로드"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1c8cff"></rect><path d="M12 5 8 18M12 5l4 13M8.8 14h6.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"></path></svg><span><small>Download on the</small><b>App Store</b></span></a>
+              <a class="store" href="https://play.google.com/store" target="_blank" rel="noopener noreferrer" aria-label="Google Play에서 다운로드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18l9-9Z" fill="#35d07f"></path><path d="M4 3l12 7-3 2Z" fill="#4aa3ff"></path><path d="M4 21l12-7-3-2Z" fill="#ff5a5f"></path><path d="M16 10l4 2-4 2-3-2Z" fill="#ffd65a"></path></svg><span><small>GET IT ON</small><b>Google Play</b></span></a>
+            </div>
+            <span class="cta-note">시안용 안내입니다. 스토어 링크는 연결 전입니다.</span>
+          </div>
+          <div class="r">
+            <div class="phone p1">
+              <img src="img/app_01.PNG" alt="따릉이 앱 로그인 화면" loading="lazy">
+            </div>
+            <div class="phone p2">
+              <img src="img/app_02.PNG" alt="따릉이 앱 대여소 지도 화면" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
 
-const faq=[
-['처음 빌린 곳에 반납해야 하나요?','다른 따릉이 대여소에도 반납할 수 있어요. 반납 완료 알림까지 꼭 확인하세요.'],
-['1시간권은 하루에 한 번만 쓸 수 있나요?','이용권 유효기간에는 기본시간 안에 반납하고 다시 빌릴 수 있어요. 기본시간을 초과하면 추가 요금이 발생할 수 있어요.'],
-['반납 알림이 오지 않으면 어떻게 하나요?','앱에서 대여 상태를 확인하세요. 대여 중으로 표시되면 대여소와 자전거 번호를 확인하고 공식 고객센터에 문의하세요.'],
-['지도에 보이는 수량은 실제 수량인가요?','이 시안은 예시 데이터를 사용합니다. 실제 대여 가능 수량은 따릉이 앱에서 확인하세요.']];
-const qHtml=n=>faq.slice(0,n).map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+    <!-- 브랜드 스토리 (#brand) : 스크롤에 따라 장면이 바뀌는 풀스크린 구성. 내용 출처: 따릉이_브랜드_조사보고서.md -->
+    <div id="view-brand" hidden>
+      <nav class="story-dots" aria-label="브랜드 스토리 장면"><button type="button" data-dot="0" aria-label="1번째 장면으로 이동"></button><button type="button" data-dot="1" aria-label="2번째 장면으로 이동"></button><button type="button" data-dot="2" aria-label="3번째 장면으로 이동"></button><button type="button" data-dot="3" aria-label="4번째 장면으로 이동"></button><button type="button" data-dot="4" aria-label="5번째 장면으로 이동"></button><button type="button" data-dot="5" aria-label="6번째 장면으로 이동"></button><button type="button" data-dot="6" aria-label="7번째 장면으로 이동"></button><button type="button" data-dot="7" aria-label="8번째 장면으로 이동"></button></nav>
+      <div class="sp tone-a" data-label="TTAREUNGI · SEOUL BIKE">
+        <div class="sp-in">
+          <p class="eyebrow ln">TTAREUNGI · SEOUL BIKE</p>
+          <h2 class="big"><span class="ln" style="--i:0">서울의 일상을</span><span class="ln" style="--i:1">잇는 자전거,</span><span class="ln" style="--i:2">따릉이</span></h2>
+          <p class="sub ln" style="--i:4">시민이 이름 붙이고 함께 이용하는 서울의 공공자전거</p><div class="ln" style="--i:6"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 150h120M70 150c0-45 5-75 50-75s50 30 50 75M120 75V58M110 58h20"/><circle cx="120" cy="165" r="9"/><path d="M36 80q-12 20 0 40M204 80q12 20 0 40M22 70q-18 30 0 60M218 70q18 30 0 60"/></svg></div><span class="scroll" aria-hidden="true">scroll</span>
+        </div>
+      </div>
+      <div class="sp tone-b" data-label="BRAND STORY">
+        <div class="sp-in">
+          <p class="eyebrow ln">BRAND STORY</p>
+          <h2 class="big"><span class="ln" style="--i:0">따릉이는</span><span class="ln" style="--i:1">왜 서울의 일상이</span><span class="ln" style="--i:2">되었을까요?</span></h2>
+          <p class="sub ln" style="--i:4">이름이 만들어진 순간부터 10년의 이용까지,<br>따릉이가 걸어온 길을 소개합니다.</p><div class="ln" style="--i:6"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="70" cy="130" r="34"/><circle cx="170" cy="130" r="34"/><path d="M70 130l36-60h40l24 60M106 70l-10-16h-18M146 70l-24 60H70M140 54h22M10 176h220"/></svg></div>
+        </div>
+      </div>
+      <div class="sp tone-a" data-label="NAME">
+        <div class="sp-in">
+          <p class="eyebrow ln">NAME</p>
+          <h2 class="big"><span class="ln" style="--i:0">자전거 벨 소리,</span><span class="ln" style="--i:1">‘따르릉’에서 온 이름.</span></h2>
+          <p class="num ln" style="--i:2">1,186건</p><p class="sub ln" style="--i:3">2015년 서울시는 시민 명칭 공모에 접수된 1,186건 가운데 후보를 추려<br>시민 선호도 조사를 거쳐 ‘따릉이’를 정했습니다.</p><p class="src ln" style="--i:4">출처 · 서울시 내 손안에 서울(2015.03.20.), 국민일보(2015.05.31.)</p><div class="ln" style="--i:5"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 40h160a14 14 0 0 1 14 14v62a14 14 0 0 1-14 14H110l-34 28v-28H40a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14Z"/><path d="M60 72h120M60 96h80"/></svg></div>
+        </div>
+      </div>
+      <div class="sp tone-c" data-label="EVERYDAY">
+        <div class="sp-in">
+          <p class="eyebrow ln">EVERYDAY</p>
+          <h2 class="big"><span class="ln" style="--i:0">출근길부터</span><span class="ln" style="--i:1">주말의 여유까지.</span></h2>
+          <p class="num ln" style="--i:2">약 44%</p><p class="sub ln" style="--i:3">10년간의 이용을 분석하면 평일 출근 시간대 18%, 퇴근 시간대 26.3%.<br>따릉이는 하루의 이동 사이에 자리 잡았습니다.</p><p class="src ln" style="--i:4">출처 · 서울시 내 손안에 서울(2025.11.14.), 따릉이 도입 10년 이용 분석</p><div class="ln" style="--i:5"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="70" cy="130" r="34"/><circle cx="170" cy="130" r="34"/><path d="M70 130l36-60h40l24 60M106 70l-10-16h-18M146 70l-24 60H70M140 54h22"/><path d="M12 40h40M12 56h24M200 30h30M214 46h16"/></svg></div>
+        </div>
+      </div>
+      <div class="sp tone-b" data-label="FOR EVERYONE">
+        <div class="sp-in">
+          <p class="eyebrow ln">FOR EVERYONE</p>
+          <h2 class="big"><span class="ln" style="--i:0">더 쉽게 빌리고,</span><span class="ln" style="--i:1">더 다양한 사람이 탈 수 있도록.</span></h2>
+          <p class="sub ln" style="--i:3">QR 방식을 개선하고, 크기와 무게를 줄인 소형 ‘새싹따릉이’를 도입하는 등<br>서비스는 계속 다듬어져 왔습니다.</p><p class="src ln" style="--i:4">출처 · 서울특별시 보도자료(2020)</p><div class="ln" style="--i:5"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="50" y="34" width="50" height="50" rx="6"/><rect x="140" y="34" width="50" height="50" rx="6"/><rect x="50" y="110" width="50" height="50" rx="6"/><path d="M140 110h20v20h30M140 160h20M190 150v10M68 52h14v14H68zM158 52h14v14h-14zM68 128h14v14H68z"/></svg></div>
+        </div>
+      </div>
+      <div class="sp tone-a" data-label="REUSE">
+        <div class="sp-in">
+          <p class="eyebrow ln">REUSE</p>
+          <h2 class="big"><span class="ln" style="--i:0">고치고, 다시 쓰고,</span><span class="ln" style="--i:1">오래 달리도록.</span></h2>
+          <p class="num ln" style="--i:2">7종</p><p class="sub ln" style="--i:3">2023년 부품 재활용 시스템을 운영하기 시작했고, 2024년에는 재활용 대상을 7종으로 넓혔습니다.<br>서울시는 약 2억 4천만 원의 비용 절감을 발표했습니다.</p><p class="src ln" style="--i:4">출처 · 서울특별시 보도자료(2024.03.06., 2025)</p><div class="ln" style="--i:5"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="120" cy="95" r="22"/><circle cx="120" cy="95" r="52" stroke-dasharray="16 11"/><path d="M52 52a82 82 0 0 1 128-8M180 44l1-24M180 44l-24 2"/></svg></div>
+        </div>
+      </div>
+      <div class="sp tone-c" data-label="10 YEARS">
+        <div class="sp-in">
+          <p class="eyebrow ln">10 YEARS</p>
+          <h2 class="big"><span class="ln" style="--i:0">도입 10년,</span><span class="ln" style="--i:1">서울의 생활 속 이동수단으로.</span></h2>
+          <p class="num ln" style="--i:2">약 2억 5천만 건</p><p class="sub ln" style="--i:3">2015년 10월 정식 운영을 시작한 이후 누적 이용 건수입니다.<br>사람 수가 아니라 이용 건수이며, 2025년 10주년 발표 기준입니다.</p><p class="src ln" style="--i:4">출처 · 서울시 내 손안에 서울(2025.11.14.)</p><div class="ln" style="--i:5"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="190" cy="40" r="20"/><path d="M20 170V110h30v60M60 170V70h36v100M106 170V90h28v100M144 170V60h40v110M194 170V100h30v70M10 170h230"/></svg></div>
+        </div>
+      </div>
+      <div class="sp tone-b" data-label="NEXT RIDE">
+        <div class="sp-in">
+          <p class="eyebrow ln">NEXT RIDE</p>
+          <h2 class="big"><span class="ln" style="--i:0">시민이 이름 붙인 자전거가,</span><span class="ln" style="--i:1">서울의 일상이 되기까지.</span></h2>
+          <p class="sub ln" style="--i:3">따릉이가 이어가는 것은 목적지까지의 길과, 함께 쓰는 도시의 일상입니다.</p><div class="ln" style="--i:5"><svg class="art-l" viewBox="0 0 240 190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="70" cy="130" r="34"/><circle cx="170" cy="130" r="34"/><path d="M70 130l36-60h40l24 60M106 70l-10-16h-18M146 70l-24 60H70M140 54h22M10 176h230"/><path d="M104 26l8 8 16-18"/></svg></div>
+          <div class="actions ln" style="--i:6">
+            <a class="btn yellow" href="#stations">대여소 찾기</a>
+            <a class="btn" href="#guide" style="background:#fff;color:#103d32">이용 방법 보기</a>
+          </div>
+          <p class="note-s ln" style="--i:7">본 페이지의 소개 문구는 공개 자료를 바탕으로 한 리뉴얼 제안이며 서울시 공식 문구가 아닙니다.<br>수치는 각 발표 시점 기준이고 실시간 수치가 아닙니다. 자세한 출처는 조사보고서를 참고하세요.</p>
 
-/* 10~13 대여소 (예시 데이터) */
-const stations=[['여의나루역 1번 출구',8,24,66],['여의도공원',3,8,80],['마포역',0,42,20],['공덕역',12,74,8]];
-let pickedStation=-1;
-function search(q='',pick=pickedStation){
-  q=q.trim();
-  const ids=stations.map((s,i)=>i).filter(i=>stations[i][0].includes(q));
-  if(!ids.includes(pick))pick=ids.length?ids[0]:-1;
-  pickedStation=pick;
-  const list=document.querySelector('#list'),map=document.querySelector('.map'),info=document.querySelector('#info');
-  list.innerHTML=ids.map(i=>`<button class="station${i===pick?' selected':''}" aria-pressed="${i===pick}" data-i="${i}"><span>${stations[i][0]}</span><b class="${stations[i][1]?'':'zero'}">${stations[i][1]}대</b></button>`).join('')||'<div class="empty">일치하는 대여소가 없어요. 여의도, 마포, 공덕을 검색해 보세요.</div>';
-  map.innerHTML='<small>위치·수량 예시</small>'+ids.map(i=>{const [n,c,x,y]=stations[i];return `<button class="pin${i===pick?' selected':''}" aria-label="${n}, ${c}대" style="left:${x}%;top:${y}%" data-i="${i}">${c}대</button>`}).join('');
-  info.textContent=pick<0?(q?`'${q}'와 일치하는 대여소가 없어요. 다른 검색어를 입력해 보세요.`:''):`${stations[pick][0]} · `+(stations[pick][1]?`대여 가능 ${stations[pick][1]}대 (예시)`:'대여 가능한 자전거가 없어요. 다른 대여소를 선택하세요.');
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&document.querySelector('#list')){search(document.querySelector('#q').value,+b.dataset.i)}});
+        </div>
+      </div>
+    </div>
 
-const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
+    <!-- 서브페이지 (#stations, #course, #guide, #pass, #help) : js/main.js 가 이 영역을 채웁니다 -->
+    <div id="view-page" hidden></div>
 
-function render(){
-  let [k,v]=location.hash.slice(1).split('/');
-  if(!pages[k])k='home';
-  nav.className='';menu.setAttribute('aria-expanded',false);
-  nav.innerHTML=Object.entries(pages).map(([id,n])=>`<a class="${id===k?'on':''}" ${id===k?'aria-current="page"':''} href="#${id}">${n}</a>`).join('')+'<button type="button" class="app m login"></button>';drawLogin();
-  const i=[0,1,2,3].includes(+v)&&v!==undefined&&v!==''?+v:0;
-  if(k==='home'){
-    main.innerHTML=`<div class="mint"><picture><source media="(max-width:850px)" srcset="img/rider_02.png"><img class="hero-img" src="img/rider_bg.png" alt="한강변 자전거도로에서 따릉이를 타는 시민" fetchpriority="high"></picture><div class="hero"><div class="hero-text"><h1>서울을 달리는<br>가장 쉬운 방법,<br><span class="green">따릉이</span></h1><p>가까운 대여소부터 반납까지 한눈에 확인하세요.</p><div class="actions"><a class="btn" href="#stations">${icon('M12 22Q-3 7 12 2Q27 7 12 22ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}대여소 찾기</a><a class="btn yellow" href="#pass">${icon('M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM15 6V9M15 11V14M15 16V19')}이용권 안내</a></div></div></div></div>
-    <section><div class="row"><h2>따릉이가 처음이세요?</h2><a href="#guide">이용 방법 보기 →</a></div><div class="grid">${cardsHtml(-1)}</div></section>
-    <div class="more"><section><div class="row"><h2>자주 묻는 질문</h2><a href="#help">전체 보기 →</a></div>${qHtml(3)}</section></div>`;
-  }else{
-    const body={
-      stations:`<p>시안용 지도입니다. 대여소 위치와 수량은 예시입니다.</p><div class="two"><div><input id="q" type="search" aria-label="대여소 검색" placeholder="여의도, 마포, 공덕 등 검색" autocomplete="off"><div id="list"></div></div><div class="map" role="group" aria-label="대여소 지도 예시"></div></div><article id="info" aria-live="polite"></article>`,
-      guide:`<p>궁금한 단계를 선택하면 자세한 안내가 열려요.</p><div class="grid">${cardsHtml(i)}</div><article id="detail"><h3>0${i+1}　${steps[i][0]}</h3><p>${steps[i][2]}</p></article><a class="btn" href="#${i===3?'help':'guide/'+(i+1)}">${i===3?'자주 묻는 질문':'다음 단계 →'}</a>`,
-      pass:`<p>이용 빈도와 한 번에 탈 시간을 기준으로 고르세요.</p><div class="two"><article><small>가끔 타요</small><h3>일일권</h3><p>주말 한강 나들이나 하루 일정에 적합해요. 한 번에 탈 시간을 먼저 확인하세요.</p></article><article><small>자주 타요</small><h3>정기권</h3><p>출퇴근이나 통학처럼 반복해서 이용한다면 기간별 요금을 비교해 보세요.</p></article></div><p>기본시간을 넘기면 추가 요금이 발생할 수 있어요. 최신 요금과 구매 조건은 공식 서비스에서 확인하세요.</p>`,
-      help:`<p>대여와 반납 중 궁금한 내용을 선택하세요.</p>${qHtml(4)}<p>문제가 해결되지 않으면 공식 사이트의 고객센터를 이용하세요.</p>`}[k];
-    const n=Object.keys(pages).indexOf(k)+1;
-    main.innerHTML=`<section><small>SEOUL BIKE　/　0${n}</small><h2>${pages[k]}</h2>${body}</section>`;
-    if(k==='stations'){pickedStation=-1;search();document.querySelector('#q').oninput=e=>search(e.target.value)}
-  }
-  if(k==='guide'&&v!==undefined&&v!=='')document.querySelector('#detail').scrollIntoView({block:'nearest'});
-  else scrollTo(0,0);
-}
-onhashchange=render;render();
-</script>
+  </main>
+
+  <!-- 푸터 -->
+  <footer>
+    <div class="foot-in">
+      <div class="foot">
+        <div class="fl">
+          <a class="flogo" href="#home" aria-label="따릉이 홈">
+            <img src="img/goSeoul_logo.png" alt="" width="36">
+            <img src="img/bike_logo.png" alt="따릉이 SEOUL BIKE" width="120">
+          </a>
+          <p>서울을 달리는 가장 쉬운 방법.<br>개인 포트폴리오용 비공식 리뉴얼 시안입니다.</p>
+        </div>
+        <div>
+          <h4>서비스</h4>
+          <ul>
+            <li><a href="#brand">브랜드 스토리</a></li>
+            <li><a href="#stations">대여소 찾기</a></li>
+            <li><a href="#course">라이딩 코스</a></li>
+            <li><a href="#guide">이용 방법</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>안내</h4>
+          <ul>
+            <li><a href="#pass">이용권 안내</a></li>
+            <li><a href="#help">자주 묻는 질문</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>시안 정보</h4>
+          <ul>
+            <li>대여소·코스 정보는 예시</li>
+            <li>로그인은 시안용 동작</li>
+          </ul>
+        </div>
+      </div>
+      <div class="copy">실제 대여 및 결제는 공식 서비스에서 진행해 주세요.</div>
+    </div>
+  </footer>
+  <script src="js/station-data.js"></script>
+  <script src="js/stations.js"></script>
+  <script src="js/main.js"></script>
 </body>
+
 </html>
