@@ -30,13 +30,10 @@
 
     <!-- 홈 화면 (#home) : 고정 HTML -->
     <div id="view-home">
-      <!-- 브랜드 스토리: #view-brand 의 장면을 js/main.js 가 복사해 넣습니다 (문구는 #view-brand 한 곳에서만 수정) -->
-      <div id="home-story"></div>
-      <!-- 홈에서는 js/main.js 가 헤더(GNB)를 이 위치(스토리 다음, 히어로 앞)로 옮깁니다 -->
       <div class="mint">
         <picture>
-          <source media="(max-width:850px)" srcset="img/rider_02.png">
-          <img class="hero-img" src="img/rider_bg.png" alt="한강변 자전거도로에서 따릉이를 타는 시민" fetchpriority="high">
+          <source media="(max-width:850px)" srcset="img/bike02.jpg">
+          <img class="hero-img" src="img/bike_01.jpg" alt="파란 하늘 아래에서 따릉이를 타는 시민" fetchpriority="high">
         </picture>
         <div class="hero">
           <div class="hero-text">
@@ -45,40 +42,11 @@
             <p>가까운 대여소부터 반납까지 한눈에 확인하세요.</p>
             <div class="actions">
               <a class="btn" href="#stations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22Q-3 7 12 2Q27 7 12 22ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"></path></svg>대여소 찾기</a>
-              <a class="btn yellow" href="#pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM15 6V9M15 11V14M15 16V19"></path></svg>이용권 안내</a>
+              <a class="btn ghost" href="#pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM15 6V9M15 11V14M15 16V19"></path></svg>이용권 안내</a>
             </div>
           </div>
         </div>
       </div>
-      <section class="rec" id="rec">
-        <div class="sec-h">
-          <h2>따릉이, 이렇게 달려보세요</h2>
-          <p>어떻게 타는지 고르면 어울리는 이용권과 라이딩 경로를 안내해 드려요.</p>
-        </div>
-        <div class="rec-wrap">
-          <form class="rec-form">
-            <fieldset>
-              <legend><i>1</i>어떻게 이용하세요?</legend>
-              <div class="rec-opts">
-              <label class="rec-chip"><input type="radio" name="use" value="short" checked><span><b>하루만 짧게</b><small>역에서 목적지까지 가볍게</small></span></label>
-              <label class="rec-chip"><input type="radio" name="use" value="leisure"><span><b>주말 여유 라이딩</b><small>한강을 천천히 오래</small></span></label>
-              <label class="rec-chip"><input type="radio" name="use" value="week"><span><b>일주일에 여러 날</b><small>짧은 외출이 잦아요</small></span></label>
-              <label class="rec-chip"><input type="radio" name="use" value="commute"><span><b>출퇴근·통학</b><small>한 달 동안 꾸준히</small></span></label>
-              <label class="rec-chip"><input type="radio" name="use" value="long"><span><b>장기간 꾸준히</b><small>일 년 내내 생활 교통</small></span></label>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend><i>2</i>한 번에 얼마나 타세요?</legend>
-              <div class="rec-opts rec-hours">
-              <label class="rec-chip rec-time"><input type="radio" name="hour" value="1" checked><span><b>1시간</b></span></label>
-              <label class="rec-chip rec-time"><input type="radio" name="hour" value="2"><span><b>2시간</b></span></label>
-              <label class="rec-chip rec-time"><input type="radio" name="hour" value="3"><span><b>3시간</b></span></label>
-              </div>
-            </fieldset>
-          </form>
-          <div class="rec-result" aria-live="polite"></div>
-        </div>
-      </section>
       <section class="near">
         <div class="sec-h">
           <h2>내 주변 대여소</h2>
@@ -135,6 +103,35 @@
           </div>
         </section>
       </div>
+      <section class="rec" id="rec">
+        <div class="sec-h">
+          <h2>따릉이, 이렇게 달려보세요</h2>
+          <p>어떻게 타는지 고르면 어울리는 이용권과 라이딩 경로를 안내해 드려요.</p>
+        </div>
+        <div class="rec-wrap">
+          <form class="rec-form">
+            <fieldset>
+              <legend><i>1</i>어떻게 이용하세요?</legend>
+              <div class="rec-opts">
+              <label class="rec-chip"><input type="radio" name="use" value="short" checked><span><b>하루만 짧게</b><small>역에서 목적지까지 가볍게</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="leisure"><span><b>주말 여유 라이딩</b><small>한강을 천천히 오래</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="week"><span><b>일주일에 여러 날</b><small>짧은 외출이 잦아요</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="commute"><span><b>출퇴근·통학</b><small>한 달 동안 꾸준히</small></span></label>
+              <label class="rec-chip"><input type="radio" name="use" value="long"><span><b>장기간 꾸준히</b><small>일 년 내내 생활 교통</small></span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend><i>2</i>한 번에 얼마나 타세요?</legend>
+              <div class="rec-opts rec-hours">
+              <label class="rec-chip rec-time"><input type="radio" name="hour" value="1" checked><span><b>1시간</b></span></label>
+              <label class="rec-chip rec-time"><input type="radio" name="hour" value="2"><span><b>2시간</b></span></label>
+              <label class="rec-chip rec-time"><input type="radio" name="hour" value="3"><span><b>3시간</b></span></label>
+              </div>
+            </fieldset>
+          </form>
+          <div class="rec-result" aria-live="polite"></div>
+        </div>
+      </section>
       <section>
         <div class="row">
           <div>
@@ -221,6 +218,8 @@
           </div>
         </section>
       </div>
+      <!-- 브랜드 스토리 (아웃트로 위): #view-brand 의 장면을 js/main.js 가 복사해 넣습니다. 문구는 #view-brand 한 곳에서만 수정 -->
+      <div id="home-story"></div>
       <section>
         <div class="cta">
           <div class="l">

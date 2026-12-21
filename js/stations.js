@@ -24,10 +24,67 @@ function loadLeaflet() {
     js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
     js.crossOrigin = '';
     js.onload = resolve;
-    js.onerror = () => { leafletLoading = null; js.remove(); reject(new Error('map load failed')); };
+    js.onerror = () => { leafletLoading = null; js.remove(); css.remove(); reject(new Error('map load failed')); };
     document.head.append(css, js);
   });
   return leafletLoading;
+}
+
+/* 지도 만들기 + 상태 표시 (불러오는 중 / 불러오지 못함 + 다시 시도).
+   box: 지도를 그릴 곳, host: 상태 안내를 얹을 곳. onReady(map) 은 지도가 만들어질 때, onReady(null) 은 다시 시도 전에 부릅니다. */
+const MAP_TIMEOUT = 12000;
+function mountMap({ box, host, options, center, zoom, onReady, onFail }) {
+  const status = document.createElement('div');
+  status.className = 'map-status';
+  status.setAttribute('role', 'status');
+  host.appendChild(status);
+  let map = null, timer = 0, attempt = 0;
+
+  const show = failed => {
+    status.hidden = false;
+    status.innerHTML = failed
+      ? '<p>지도를 불러오지 못했습니다.</p><button type="button" class="btn">다시 시도</button>'
+      : '<i aria-hidden="true"></i><p>대여소 지도를 불러오는 중입니다.</p>';
+    if (failed) status.querySelector('button').onclick = start;
+  };
+  const fail = () => {
+    clearTimeout(timer);
+    show(true);
+    if (onFail) onFail();
+  };
+
+  function start() {
+    const current = ++attempt;
+    clearTimeout(timer);
+    if (map) { map.remove(); map = null; onReady(null); }
+    show(false);
+    timer = setTimeout(() => { leafletLoading = null; fail(); }, MAP_TIMEOUT);
+    loadLeaflet().then(() => {
+      if (current !== attempt || !box.isConnected) return; // 다시 시도했거나 다른 화면으로 이동
+      map = L.map(box, options).setView(center(), zoom);
+      let loaded = 0;
+      const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      });
+      const settle = () => {
+        if (current !== attempt) return;
+        tiles.off('load', settle);
+        if (!loaded) return fail(); // 지도 조각을 하나도 받지 못함
+        clearTimeout(timer);
+        status.hidden = true;
+      };
+      tiles.on('tileload', () => { loaded++; });
+      tiles.on('load', settle);
+      clearTimeout(timer);
+      timer = setTimeout(settle, MAP_TIMEOUT);
+      tiles.addTo(map);
+      onReady(map);
+    }).catch(() => { if (current === attempt) fail(); });
+  }
+
+  start();
+  return { stop() { attempt++; clearTimeout(timer); } };
 }
 
 const svgIcon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -81,7 +138,9 @@ function stationsHtml() {
 
 let stationMap = null;
 let openStationId = null; // 홈에서 고른 대여소를 전체 지도에서 이어서 보여 줍니다.
+let stationMount = null;
 function destroyStations() {
+  if (stationMount) { stationMount.stop(); stationMount = null; }
   if (stationMap) { stationMap.remove(); stationMap = null; }
 }
 
@@ -367,30 +426,35 @@ function initStations(root) {
 
   draw();
 
-  loadLeaflet().then(() => {
-    if (!app.isConnected) return; // 그 사이 다른 화면으로 이동
-    stationMap = L.map(app.querySelector('#map'), { zoomControl: false }).setView(DEFAULT_POS, 15);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-    }).addTo(stationMap);
-    L.control.zoom({ position: 'bottomright' }).addTo(stationMap);
-    stationMap.on('moveend', () => drawMarkers());
-    if (openStationId !== null) {
-      const id = openStationId;
-      openStationId = null;
-      origin = stationById.get(id).pos;
-      base.textContent = `${stationById.get(id).name} 기준 · 가까운 순`;
-      pick(id);
-    } else {
-      moveTo(origin);
-      draw();
-      findMe(false);
+  let located = false; // 처음 한 번만 현재 위치를 찾습니다.
+  const locateOnce = () => { if (!located) { located = true; findMe(false); } };
+  stationMount = mountMap({
+    box: app.querySelector('#map'),
+    host: app,
+    options: { zoomControl: false },
+    center: () => origin,
+    zoom: 15,
+    onFail: () => { if (app.isConnected) locateOnce(); }, // 지도 없이도 목록은 가까운 순으로
+    onReady: map => {
+      stationMap = map;
+      markers = [];
+      me = null;
+      if (!map) return;
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+      map.on('moveend', () => drawMarkers());
+      if (openStationId !== null) {
+        const id = openStationId;
+        openStationId = null;
+        located = true;
+        origin = stationById.get(id).pos;
+        base.textContent = `${stationById.get(id).name} 기준 · 가까운 순`;
+        pick(id);
+      } else {
+        moveTo(origin);
+        draw();
+        locateOnce();
+      }
     }
-  }).catch(() => {
-    if (!app.isConnected) return;
-    app.querySelector('#map').innerHTML = '<p class="map-error">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. 대여소 목록은 계속 이용할 수 있어요.</p>';
-    findMe(false);
   });
 }
 
@@ -445,18 +509,20 @@ function initHomeStations() {
 
   function start() {
     started = true;
-    loadLeaflet().then(() => {
-      const touch = window.matchMedia('(pointer: coarse)').matches;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    mountMap({
+      box,
+      host: box,
       // 페이지 스크롤을 가로채지 않도록 휠 확대를 끄고, 터치 기기에서는 끌기도 끕니다.
-      map = L.map(box, { scrollWheelZoom: false, dragging: !touch, touchZoom: !touch }).setView(origin, 16);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-      }).addTo(map);
-      draw();
-    }).catch(() => {
-      started = false;
-      box.innerHTML = '<p class="near-error">지도를 불러오지 못했어요. 대여소 목록은 계속 볼 수 있어요.</p>';
+      options: { scrollWheelZoom: false, dragging: !touch, touchZoom: !touch },
+      center: () => origin,
+      zoom: 16,
+      onReady: created => {
+        map = created;
+        markers = [];
+        me = null;
+        if (map) draw();
+      }
     });
   }
 

@@ -1,4 +1,4 @@
-const pages={brand:'브랜드 스토리',stations:'대여소 찾기',course:'라이딩 코스',guide:'이용 방법',pass:'이용권 안내',help:'자주 묻는 질문'};
+const pages={stations:'대여소 찾기',guide:'이용 방법',pass:'이용권 안내',course:'라이딩 코스',brand:'브랜드 스토리',help:'자주 묻는 질문'};
 const nav=document.querySelector('#nav'),viewHome=document.querySelector('#view-home'),page=document.querySelector('#view-page'),viewBrand=document.querySelector('#view-brand'),menu=document.querySelector('#menu');
 
 /* GNB 로그인 (시안용: 실제 인증 없음, 새로고침하면 초기화) */
@@ -124,7 +124,7 @@ function initStory(root){
   rangeIO.observe(root);
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('.story-skip'))window.scrollTo({top:storyEnd(),behavior:behavior()});
+  if(e.target.closest('.story-skip'))window.scrollTo({top:homeStory.getBoundingClientRect().bottom+window.scrollY-header.offsetHeight,behavior:behavior()});
 });
 
 /* 휠·키보드 한 번에 한 장면씩 이동. 동작 줄이기 설정에서는 기본 스크롤을 그대로 둡니다. */
@@ -137,13 +137,21 @@ function storyTarget(dir){
   if(!storyRoot)return null;
   const panels=[...storyRoot.querySelectorAll('.sp')];
   if(!panels.length)return null;
-  const top=el=>Math.round(el.getBoundingClientRect().top+window.scrollY);
+  const gnb=header.offsetHeight; // 상단에 고정된 GNB 아래에 장면을 맞춥니다.
+  const top=el=>Math.round(el.getBoundingClientRect().top+window.scrollY)-gnb;
   const points=panels.map(top);
-  points.push(top(panels[panels.length-1])+panels[panels.length-1].offsetHeight);
-  const y=window.scrollY,first=points[0],last=points[points.length-1];
-  if(dir>0?(y<first-5||y>=last-5):(y<=first+5||y>last+5))return null;
-  const target=dir>0?points.find(p=>p>y+5):[...points].reverse().find(p=>p<y-5);
-  if(target===undefined||Math.abs(target-y)>window.innerHeight+20)return null; /* 화면보다 긴 장면은 기본 스크롤 */
+  const end=top(panels[panels.length-1])+panels[panels.length-1].offsetHeight;
+  points.push(end);
+  const y=window.scrollY,first=points[0],last=end,near=window.innerHeight*.7;
+  let target;
+  if(dir>0){
+    if(y<first-5)target=first-y<near?first:undefined;      // 위에서 스토리로 진입
+    else if(y<last-5)target=points.find(p=>p>y+5);
+  }else{
+    if(y>last+5)target=y-last<near?points[points.length-2]:undefined; // 아래에서 되돌아올 때
+    else if(y>first+5)target=[...points].reverse().find(p=>p<y-5);
+  }
+  if(target===undefined||Math.abs(target-y)>window.innerHeight+20)return null; /* 그 밖의 구간은 기본 스크롤 */
   return target;
 }
 function stepStory(dir,touch){
@@ -190,25 +198,9 @@ window.addEventListener('keydown',e=>{
 
 /* 홈: 브랜드 스토리 → 헤더(GNB) → 히어로 순서. 다른 화면에서는 헤더를 맨 위로 되돌립니다. */
 const header=document.querySelector('header');
-let firstView=true; // 처음 접속한 화면이 홈일 때만 스토리부터, 사이트 안에서 홈으로 돌아오면 GNB·히어로부터
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-const storyEnd=()=>homeStory.hidden?0:homeStory.offsetTop+homeStory.offsetHeight;
-/* 스토리를 지나 GNB가 화면 위에 닿으면 스토리를 접어, 위로 올려도 다시 보이지 않게 합니다. (새로고침하면 다시 나옵니다) */
-function closeStory(){
-  const top=Math.max(0,window.scrollY-homeStory.offsetHeight);
-  homeStory.hidden=true;
-  initStory(null);
-  window.scrollTo(0,top);
-}
-window.addEventListener('scroll',()=>{
-  if(!viewHome.hidden&&!homeStory.hidden&&window.scrollY>=storyEnd()-2)closeStory();
-},{passive:true});
-function placeHeader(home){
-  if(home)homeStory.after(header);
-  else document.querySelector('#main').before(header);
-}
-document.addEventListener('click',e=>{ // 이미 홈일 때 로고를 누르면 GNB·히어로 위치로
-  if(e.target.closest('a[href="#home"]')&&!viewHome.hidden)window.scrollTo({top:storyEnd(),behavior:behavior()});
+document.addEventListener('click',e=>{ // 이미 홈일 때 로고를 누르면 맨 위로
+  if(e.target.closest('a[href="#home"]')&&!viewHome.hidden)window.scrollTo({top:0,behavior:behavior()});
 });
 
 function render(){
@@ -221,9 +213,7 @@ function render(){
   nav.innerHTML='<div class="nav-user"><p class="um-name" hidden></p><a class="um my-link" href="#mypage" hidden></a><button type="button" class="um login"></button></div>'+Object.entries(pages).map(([id,n])=>`<a class="${id===k?'on':''}" ${id===k?'aria-current="page"':''} href="#${id}">${n}</a>`).join('');drawLogin();
   const i=[0,1,2,3].includes(+v)&&v!==undefined&&v!==''?+v:0;
   viewHome.hidden=k!=='home';viewBrand.hidden=k!=='brand';page.hidden=k==='home'||k==='brand';
-  if(k==='home')homeStory.hidden=!firstView; // 첫 접속이 아니면 스토리 없이 GNB·히어로부터
-  initStory(k==='home'?(firstView?homeStory:null):k==='brand'?viewBrand:null);
-  placeHeader(k==='home');
+  initStory(k==='home'?homeStory:k==='brand'?viewBrand:null);
   if(k==='home'){
     /* 홈 화면은 index.html 에 고정 HTML로 들어 있습니다. */
   }else if(k==='brand'){
@@ -263,7 +253,7 @@ function render(){
     }
   }
   if(k==='guide'&&v!==undefined&&v!=='')document.querySelector('#detail').scrollIntoView({block:'nearest'});
-  else if(k==='home'&&v==='rec'&&!firstView)document.querySelector('#rec').scrollIntoView();
+  else if(k==='home'&&v==='rec')document.querySelector('#rec').scrollIntoView();
   else scrollTo(0,0);
   if(k==='pass'&&goPay){
     const card=document.querySelector('#pass-rec .rec-result');
@@ -271,7 +261,6 @@ function render(){
     card.querySelector('[data-pay="buy"]').focus({preventScroll:true});
   }
   goPay=false;
-  firstView=false;
 }
 /* 홈: 이용 방식에 맞는 이용권·경로 추천 (요금은 2026.12.21 확인 기준, 경로는 시안용 예시) */
 const passPrice={day:[1000,2000,3000],7:[3000,4000],30:[5000,7000],365:[30000,40000]};

@@ -164,7 +164,7 @@ nav .on {
   width:100%;
   height:100%;
   object-fit:cover;
-  object-position:58% center;
+  object-position:65% bottom; /* bike_01(3586x860): 인물이 가로 67% 지점 */
   display:block;
 }
 
@@ -415,21 +415,15 @@ main section>small {
   }
   .mint {
     display:block;
-    height:560px;
+    height:clamp(600px,150vw,720px); /* 글자와 인물이 겹치지 않는 높이 */
     min-height:0;
   }
   .mint:before {
     background:linear-gradient(180deg,rgba(0,0,0,.8) 0,rgba(0,0,0,0) 65%);
   }
-  /* rider_02(1586x992): 인물 중심은 가로 67.6%·맨 아래. 인물을 화면 가운데 아래에 두도록 이미지를 아래 기준으로 배치 */
+  /* bike02(2201x3055): 인물이 가로 가운데·아래쪽. 아래 기준으로 채웁니다. */
   .hero-img {
-    --w:max(895px,154vw);
-    top:auto;
-    bottom:0;
-    height:auto;
-    width:var(--w);
-    max-width:none;
-    left:calc(50% - var(--w)*.676);
+    object-position:center bottom;
   }
   .mint .hero {
     display:block;
@@ -1319,9 +1313,6 @@ header::before {
   border-bottom: 1px solid #e3ece7;
   z-index: -1;
 }
-/* 홈에서는 GNB가 푸터까지 계속 고정되도록 감싸는 상자를 없앱니다. */
-main:has(> #view-home:not([hidden])),
-#view-home:not([hidden]) { display: contents; }
 #detail { scroll-margin-top: 100px; }
 
 /* GNB: 메뉴 6개가 한 줄에 들어가지 않는 1100px 이하에서는 햄버거 메뉴 */
@@ -1703,3 +1694,29 @@ header > .app { font-size: 14px; padding: 8px 18px; }
   .near-wrap { grid-template-columns: 1fr; }
   .near-map { order: -1; min-height: 260px; height: 260px; }
 }
+
+/* 브랜드 스토리 장면: 상단에 고정된 GNB를 뺀 높이 */
+.sp { min-height: calc(100vh - 84px); min-height: calc(100dvh - 84px); scroll-margin-top: 84px; }
+@media (max-width: 1100px) {
+  .sp { min-height: calc(100vh - 68px); min-height: calc(100dvh - 68px); scroll-margin-top: 68px; }
+}
+@media (max-width: 850px) and (min-height: 501px) {
+  .sp { height: calc(100vh - 68px); height: calc(100dvh - 68px); min-height: 0; }
+}
+
+/* 지도 상태 안내: 불러오는 중 / 불러오지 못함 */
+.map-status { position: absolute; z-index: 999; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 86%; background: #fff; border-radius: 18px; padding: 20px 26px; text-align: center; box-shadow: 0 8px 28px rgba(16,61,50,.18); cursor: default; }
+.map-status[hidden] { display: none; }
+.map-status p { margin: 0; font-size: 15px; font-weight: bold; color: var(--ink); }
+.map-status i { display: block; width: 28px; height: 28px; margin: 0 auto 10px; border: 3px solid #dae6df; border-top-color: var(--btn); border-radius: 50%; animation: spin 1s linear infinite; }
+.map-status .btn { margin-top: 12px; padding: 10px 20px; border: 0; font-size: 14px; }
+.near-map { position: relative; }
+.map-app > .map-status { left: calc(50% + 210px); }
+.near-map .map-status { z-index: 1100; }
+@media (max-width: 850px) { .map-app > .map-status { left: 50%; top: 28%; } }
+@media (prefers-reduced-motion: reduce) { .map-status i { animation: none; } }
+
+/* 히어로 버튼: 대여소 찾기는 단색 주 버튼, 이용권 안내는 반투명 외곽선 보조 버튼 */
+.hero-text .btn { border: 2px solid transparent; }
+.hero-text .btn.ghost { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.85); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hero-text .btn.ghost:hover { background: rgba(255,255,255,.3); }
