@@ -2048,3 +2048,9 @@ header.slim .brand { transform: scale(.9); }
 .hs-view { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .hs-view.drag { cursor: grabbing; }
 .hs-track { will-change: transform; }
+
+/* 햄버거 메뉴: 로그인 줄 아래 선을 메뉴 패널 좌우 끝까지 꽉 채움 (패널 안쪽 여백 24px 만큼 확장) */
+@media (max-width: 1100px) {
+  nav.open { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+  nav.open .nav-user { margin: 0 -24px; padding-left: 24px; padding-right: 24px; }
+}
