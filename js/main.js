@@ -430,3 +430,12 @@ onhashchange=render;render();
   const update=()=>{tick=false;if(viewHome.hidden)return;const y=window.scrollY;if(y>1200)return;pic.style.transform=`translate3d(0,${Math.min(20,y*.07).toFixed(1)}px,0)`};
   addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true});
 })();
+
+
+/* 히어로 영상: "동작 줄이기" 설정이면 자동 재생하지 않고 첫 화면(포스터)만 보여 줍니다. */
+(function(){
+  const v=document.querySelector('.hero-video');
+  if(!v)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause()}
+  else v.play&&v.play().catch(()=>{}); // 자동 재생이 막힌 환경에서는 포스터가 그대로 보입니다.
+})();
