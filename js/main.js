@@ -34,9 +34,9 @@ menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'))
 
 const shapes=[
 '<rect x="44" y="6" width="66" height="106" rx="13" fill="white"/><path d="M70 16h14M71 102h12"/><g transform="rotate(-13 100 64)"><rect x="58" y="39" width="92" height="54" rx="8" fill="#ffd65a"/><path d="M124 40v53" stroke-dasharray="4 6"/><path d="m76 65 10 10 19-20"/></g>',
-'<path d="M14 41 62 23l47 17 38-16v66l-38 16-47-17-48 17Z" fill="white"/><path d="M62 24v65m47-48v64M18 74l44-18 46 20 36-18" stroke="#79c9f5"/><path d="M86 83Q28 15 86 8q58 7 0 75Z" fill="#00b85c"/><circle cx="86" cy="35" r="11" fill="white"/>',
-'<rect x="44" y="5" width="72" height="110" rx="12" fill="white"/><path d="M71 15h18M76 106h8"/><path d="M58 31h15v15H58zM88 31h15v15H88zM58 68h15v15H58zM88 69h6v13h10M103 66v5"/><path d="M28 57h105" stroke="#00b85c" stroke-width="6"/>',
-'<path d="M48 59V37a31 31 0 0 1 62 0v22" stroke-width="12"/><rect x="34" y="44" width="90" height="65" rx="14" fill="#00b85c"/><path d="m58 75 14 14 27-30" stroke="white" stroke-width="8"/><path d="M130 28l9-10m-4 22 15-2" stroke="#eaac00"/>'];
+'<path d="M14 41 62 23l47 17 38-16v66l-38 16-47-17-48 17Z" fill="white"/><path d="M62 24v65m47-48v64M18 74l44-18 46 20 36-18" stroke="#79c9f5"/><path d="M86 83Q28 15 86 8q58 7 0 75Z" fill="#237751"/><circle cx="86" cy="35" r="11" fill="white"/>',
+'<rect x="44" y="5" width="72" height="110" rx="12" fill="white"/><path d="M71 15h18M76 106h8"/><path d="M58 31h15v15H58zM88 31h15v15H88zM58 68h15v15H58zM88 69h6v13h10M103 66v5"/><path d="M28 57h105" stroke="#237751" stroke-width="6"/>',
+'<path d="M48 59V37a31 31 0 0 1 62 0v22" stroke-width="12"/><rect x="34" y="44" width="90" height="65" rx="14" fill="#237751"/><path d="m58 75 14 14 27-30" stroke="white" stroke-width="8"/><path d="M130 28l9-10m-4 22 15-2" stroke="#eaac00"/>'];
 const steps=[
 ['이용권 준비','따릉이 앱에서 이용할 시간에 맞춰 이용권을 구매하세요.','가끔 탄다면 일일권, 자주 탄다면 정기권을 살펴보세요. 기본시간은 한 번 빌릴 때마다 적용됩니다.'],
 ['대여소 찾기','앱 지도에서 가까운 대여소와 대여 가능한 자전거 수를 확인하세요.','출발지와 목적지 주변의 대여소를 모두 찾아두세요. 이동하는 동안 수량이 바뀔 수 있어요.'],
@@ -53,50 +53,44 @@ const qHtml=n=>faq.slice(0,n).map(([q,a])=>`<details><summary>${q}</summary><p>$
 
 
 
-/* 라이딩 코스 (시안용 예시 콘텐츠: 거리·시간은 대략적인 예시) */
-const courses=[
-{t:'한강 석양 코스',tag:'여의도 → 반포',lede:'해 질 무렵 강을 따라 달리며 서울의 스카이라인을 만나는 가장 클래식한 코스.',dist:'약 10km',time:'1시간 안팎',lv:'쉬움',theme:'노을·야경',c:['#ffd8a8','#ffb26b','#3b6f8f'],
- spots:[['여의나루역 대여소','출발 전 대여 가능한 자전거 수를 확인하세요.'],['여의도 한강공원','넓은 잔디와 강변 산책로. 주말에는 사람이 많아 속도를 줄여요.'],['한강 교량 아래 구간','그늘이 있어 잠깐 쉬어 가기 좋아요.'],['반포 한강공원','저녁에는 분수와 야경이 이어지는 마무리 지점.']],
- tip:'일몰 30분 전에 출발하면 가장 예쁜 하늘을 만날 수 있어요. 반납 전 대여소 수량을 꼭 확인하세요.'},
-{t:'서울숲에서 뚝섬까지',tag:'숲 · 강변',lede:'숲길의 초록과 강변의 탁 트임을 한 번에. 처음 타는 사람에게 좋은 완만한 길.',dist:'약 6km',time:'40분 안팎',lv:'쉬움',theme:'산책·피크닉',c:['#d6f2c9','#9fdc9c','#5fa86a'],
- spots:[['서울숲 입구','넓은 공원에서 가볍게 몸을 풀며 출발해요.'],['성수 골목','카페와 공방이 많아 잠시 쉬어 가기 좋아요.'],['뚝섬 한강공원','강변을 따라 달리는 시원한 직선 구간.']],
- tip:'공원 안에서는 보행자가 우선이에요. 종소리는 짧게, 속도는 천천히!'},
-{t:'도심 속 청계천 라이딩',tag:'도심 · 야간',lede:'빌딩 숲 사이로 흐르는 물길을 따라, 퇴근 후 가볍게 즐기는 도심 코스.',dist:'약 8km',time:'50분 안팎',lv:'보통',theme:'도심·야경',c:['#cfe3f7','#9cc3ec','#5d86b8'],
- spots:[['청계광장 인근 대여소','도심 한가운데에서 출발해요.'],['천변 산책로','조명이 켜지는 저녁이 특히 분위기 있어요.'],['동대문 일대','밤에도 활기찬 거리 풍경을 지나요.']],
- tip:'보행자가 많은 구간이 있으니 자전거에서 내려 끌고 가야 하는 곳은 안내 표지를 확인하세요.'},
-{t:'잠실 한강 하프 코스',tag:'잠실 → 뚝섬',lede:'탁 트인 강과 대형 교량, 고층 타워를 배경으로 달리는 시원한 장거리 코스.',dist:'약 12km',time:'1시간 20분 안팎',lv:'보통',theme:'스피드·풍경',c:['#d9e6ff','#8fb2f2','#4a6fb6'],
- spots:[['잠실 한강공원','넓은 주차·휴식 공간에서 출발해요.'],['잠실대교 하부','교량 아래를 지날 때 바람이 시원해요.'],['뚝섬 한강공원','도착 후 편의점과 휴게 공간이 가까워요.']],
- tip:'강바람이 센 날에는 헬멧을 꼭 착용하고 시야를 넓게 확보하세요.'},
-{t:'안양천 벚꽃길',tag:'봄 한정',lede:'벚꽃이 피는 계절에만 열리는 분홍빛 터널. 꽃잎이 날리는 길을 천천히.',dist:'약 9km',time:'1시간 안팎',lv:'쉬움',theme:'봄·꽃길',c:['#ffe3ec','#ffb8cf','#8fc78a'],
- spots:[['출발 대여소','꽃놀이 시기에는 수량이 빨리 줄어들 수 있어요.'],['벚꽃 터널 구간','사진을 찍을 때는 길 가장자리에서 잠시 멈춰요.'],['천변 쉼터','돗자리를 펴고 쉬는 사람이 많아요.']],
- tip:'개화 시기에는 평일 오전이 가장 한적해요.'},
-{t:'북한산 둘레 입문',tag:'언덕 · 도전',lede:'오르막이 있어 더 짜릿한 코스. 체력에 맞춰 구간을 나눠 도전해 보세요.',dist:'약 14km',time:'2시간 안팎',lv:'어려움',theme:'도전·운동',c:['#e2eadf','#b4c9ad','#6e8f6a'],
- spots:[['출발 대여소','오르막 전에 자전거 상태를 한 번 더 확인해요.'],['완만한 오르막 구간','기어를 낮추고 일정한 속도로 올라가요.'],['정상부 전망 지점','내리막은 반드시 속도를 줄여요.']],
- tip:'무리하지 말고 힘들면 중간 대여소에서 반납해도 좋아요.'}];
-const artSvg=(c,i)=>`<div class="art" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}"><span class="no">0${i+1}</span><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="${300-i*18}" cy="64" r="30" fill="rgba(255,255,255,.75)"/><path d="M0 124C70 100 130 130 200 112S330 96 400 120V200H0Z" fill="rgba(255,255,255,.28)"/><path d="M0 150C80 134 140 158 220 144S340 134 400 150V200H0Z" fill="rgba(255,255,255,.22)"/></svg></div>`;
-const metaChips=c=>`<div class="meta"><span>${c.dist}</span><span>${c.time}</span><span>난이도 ${c.lv}</span></div>`;
+/* 라이딩 코스: 서울시설공단 「따릉이길 20코스」(시민 공모전 선정) 데이터를 js/course-data.js 에서 불러옵니다.
+   소요 시간은 평균 시속 10km 기준의 대략적인 예시입니다. */
+const sentence=t=>{const one=t.replace(/\s+/g,' ').trim(),m=one.match(/^.{15,110}?[.!?](\s|$)/),r=(m?m[0]:one).trim();return r.length>80?r.slice(0,78).replace(/\s+\S*$/,'')+'…':r};
+const courses=SISUL_COURSES.map(c=>{
+  const mins=Math.max(10,Math.round(c.dist*6/5)*5);
+  const short=x=>x.replace(/^\d+\s*\.?\s*/,'').replace(/\s*\(.*?\)/g,'').trim();
+  return {t:c.name,tag:`${short(c.start)} → ${short(c.end)}`,lede:sentence(c.text),dist:`약 ${c.dist}km`,time:mins>=60?`${Math.floor(mins/60)}시간${mins%60?' '+mins%60+'분':''} 안팎`:`${mins}분 안팎`,min:mins,area:c.district,
+    text:c.text,imgs:c.imgs,start:c.start,mid:c.mid,end:c.end,path:c.path,map:c.map,n:c.n}}); // 소요 시간은 시속 10km 기준 예시
+const artImg=(c,i)=>`<div class="art has-img"><img src="${c.imgs[0]}" alt="${c.t} 코스 사진" loading="lazy"><span class="no">${String(i+1).padStart(2,'0')}</span></div>`;
+const metaChips=c=>`<div class="meta"><span>${c.dist}</span><span>${c.time}</span><span>${c.area}</span></div>`;
+const courseCard=(c,i)=>`<a class="mcard" href="#course/${i}">${artImg(c,i)}<span class="kicker">${c.tag}</span><h3>${c.t}</h3><p>${c.lede}</p>${metaChips(c)}</a>`;
+const SRC_NOTE='코스명·사진·설명은 「서울을 따라서! 따릉이길 시민추천 공모전」에 참여한 시민이 작성한 내용이며, 출처는 서울시설공단 따릉이길 20코스 안내입니다. 소요 시간은 시속 10km 기준의 대략적인 예시예요. 실제 코스와 안전 수칙은 현장 표지와 안내를 따라 주세요.';
 function courseHtml(v){
   const idx=/^\d+$/.test(v||'')&&+v<courses.length?+v:-1;
   if(idx<0){
     const [f,...rest]=courses;
-    return `<section><div class="mag-head"><div><small>SEOUL BIKE MAGAZINE</small><h2>라이딩 코스 추천</h2></div><span class="vol">VOL.01 · 이번 달 코스</span></div>
-    <a class="feature" href="#course/0">${artSvg(f.c,0)}<div class="txt"><span class="kicker">COVER STORY · ${f.tag}</span><h3>${f.t}</h3><p>${f.lede}</p>${metaChips(f)}<span class="more-link">이야기 읽기 →</span></div></a>
-    <div class="mgrid">${rest.map((c,j)=>`<a class="mcard" href="#course/${j+1}">${artSvg(c.c,j+1)}<span class="kicker">${c.tag}</span><h3>${c.t}</h3><p>${c.lede}</p>${metaChips(c)}</a>`).join('')}</div>
-    <p class="note">시안용 예시 콘텐츠입니다. 코스 거리와 소요 시간은 대략적인 값이며, 실제 코스와 안전 수칙은 현장 표지와 안내를 따라 주세요.</p></section>`;
+    return `<section><div class="mag-head"><div><small>SEOUL BIKE MAGAZINE</small><h2>라이딩 코스 추천</h2></div><span class="vol">서울 따릉이길 ${courses.length}코스</span></div>
+    <a class="feature" href="#course/0">${artImg(f,0)}<div class="txt"><span class="kicker">COVER STORY · ${f.tag}</span><h3>${f.t}</h3><p>${f.lede}</p>${metaChips(f)}<span class="more-link">이야기 읽기 →</span></div></a>
+    <div class="mgrid">${rest.map((c,j)=>courseCard(c,j+1)).join('')}</div>
+    <p class="note">${SRC_NOTE}</p></section>`;
   }
   const c=courses[idx],p=courses[idx-1],n=courses[idx+1];
-  return `<section><article class="post" style="background:none;padding:0;margin:0 auto"><a class="crumb" href="#course">← 라이딩 코스 목록</a><span class="kicker" style="display:block">COURSE 0${idx+1} · ${c.tag}</span><h2>${c.t}</h2><p class="lede">${c.lede}</p>${artSvg(c.c,idx)}
-  <div class="facts"><div><small>거리</small><b>${c.dist}</b></div><div><small>소요 시간</small><b>${c.time}</b></div><div><small>난이도</small><b>${c.lv}</b></div><div><small>테마</small><b>${c.theme}</b></div></div>
-  <h3>코스 따라가기</h3><ol class="spots">${c.spots.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>
-  <div class="quote">“${c.tip}”</div>
-  <a class="btn" href="#stations">출발할 대여소 찾기</a>
+  const pts=[['출발',c.start],...(c.mid?[['경유',c.mid]]:[]),['도착',c.end]];
+  return `<section><article class="post" style="background:none;padding:0;margin:0 auto"><a class="crumb" href="#course">← 라이딩 코스 목록</a><span class="kicker" style="display:block">COURSE ${String(idx+1).padStart(2,'0')} · ${c.area}</span><h2>${c.t}</h2><p class="lede">${c.lede}</p>${artImg(c,idx)}
+  <div class="facts"><div><small>거리</small><b>${c.dist}</b></div><div><small>예상 소요 시간</small><b>${c.time}</b></div><div><small>지역</small><b>${c.area}</b></div><div><small>대여소</small><b>${pts.length}곳</b></div></div>
+  ${c.text.split('\n').map(t=>`<p>${t}</p>`).join('')}
+  ${c.imgs.length>1?`<div class="course-gallery">${c.imgs.slice(1).map((u,k)=>`<img src="${u}" alt="${c.t} 코스 사진 ${k+2}" loading="lazy">`).join('')}</div>`:''}
+  <h3>코스 따라가기</h3><ol class="spots">${c.path.map(a=>`<li><b>${a}</b></li>`).join('')}</ol>
+  <div class="course-pts">${pts.map(([k,v])=>`<div><small>${k} 대여소</small><b>${v}</b></div>`).join('')}</div>
+  <div class="actions" style="margin-top:22px"><a class="btn" href="#stations">출발할 대여소 찾기</a>${c.map?`<a class="btn ghost" href="${c.map}" target="_blank" rel="noopener noreferrer">네이버 지도에서 보기</a>`:''}</div>
+  <p class="note" style="margin-top:22px">${SRC_NOTE}</p>
   <div class="pn">${p?`<a href="#course/${idx-1}">← ${p.t}</a>`:'<span></span>'}${n?`<a class="r" href="#course/${idx+1}">${n.t} →</a>`:''}</div></article></section>`;
 }
+/* 홈의 코스 목록(가로 스크롤): 앞쪽 8개 코스 */
+document.querySelector('#rail').innerHTML=courses.slice(0,8).map(courseCard).join('');
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
 
 /* 브랜드 스토리: 홈과 #brand 에서 같은 장면을 사용합니다. */
-const homeStory=document.querySelector('#home-story');
-homeStory.innerHTML=viewBrand.innerHTML+'<button type="button" class="story-skip">스토리 건너뛰기 ↓</button>';
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const behavior=()=>reduceMotion.matches?'auto':'smooth';
 let goPay=false; // 홈에서 결제하러 온 경우
@@ -123,8 +117,12 @@ function initStory(root){
   rangeIO=new IntersectionObserver(es=>es.forEach(e=>root.classList.toggle('in',e.isIntersecting)),{rootMargin:'-50% 0px -50% 0px'});
   rangeIO.observe(root);
 }
+/* 홈 브랜드 스토리: 가로 스크롤 카드, 버튼으로 한 장씩 이동 */
 document.addEventListener('click',e=>{
-  if(e.target.closest('.story-skip'))window.scrollTo({top:homeStory.getBoundingClientRect().bottom+window.scrollY-header.offsetHeight,behavior:behavior()});
+  const b=e.target.closest('.hs-btn');
+  if(!b)return;
+  const t=document.querySelector('.hs-track'),c=t.querySelector('.hs-card');
+  t.scrollBy({left:+b.dataset.dir*(c.offsetWidth+16),behavior:behavior()});
 });
 
 /* 휠·키보드 한 번에 한 장면씩 이동. 동작 줄이기 설정에서는 기본 스크롤을 그대로 둡니다. */
@@ -213,7 +211,7 @@ function render(){
   nav.innerHTML='<div class="nav-user"><p class="um-name" hidden></p><a class="um my-link" href="#mypage" hidden></a><button type="button" class="um login"></button></div>'+Object.entries(pages).map(([id,n])=>`<a class="${id===k?'on':''}" ${id===k?'aria-current="page"':''} href="#${id}">${n}</a>`).join('');drawLogin();
   const i=[0,1,2,3].includes(+v)&&v!==undefined&&v!==''?+v:0;
   viewHome.hidden=k!=='home';viewBrand.hidden=k!=='brand';page.hidden=k==='home'||k==='brand';
-  initStory(k==='home'?homeStory:k==='brand'?viewBrand:null);
+  initStory(k==='brand'?viewBrand:null);
   if(k==='home'){
     /* 홈 화면은 index.html 에 고정 HTML로 들어 있습니다. */
   }else if(k==='brand'){
@@ -265,13 +263,12 @@ function render(){
 /* 홈: 이용 방식에 맞는 이용권·경로 추천 (요금은 2026.12.21 확인 기준, 경로는 시안용 예시) */
 const passPrice={day:[1000,2000,3000],7:[3000,4000],30:[5000,7000],365:[30000,40000]};
 const useTypes={
-  short:{pass:'day',hour:1,why:'한 번 60분 이내로 이동한다면 일일권이면 충분해요.',routes:[1,2,0,4]},
-  leisure:{pass:'day',hour:2,why:'중간 반납 없이 탈 시간에 맞춰 일일권 시간을 고르세요.',routes:[0,3,5,4]},
-  week:{pass:7,hour:1,why:'일주일에 여러 날 탄다면 7일 정기권과 일일권 가격을 비교해 보세요.',routes:[2,1,4,0]},
-  commute:{pass:30,hour:1,why:'한 달 동안 반복해서 탄다면 30일 정기권이 어울려요.',routes:[2,1,0]},
-  long:{pass:365,hour:1,why:'일 년 내내 생활 교통수단으로 탄다면 365일 정기권이 어울려요.',routes:[3,5,0,4]}
+  short:{pass:'day',hour:1,why:'한 번 60분 이내로 이동한다면 일일권이면 충분해요.',routes:[13,11,8,2,0,19]},
+  leisure:{pass:'day',hour:2,why:'중간 반납 없이 탈 시간에 맞춰 일일권 시간을 고르세요.',routes:[5,3,4,16,15,18]},
+  week:{pass:7,hour:1,why:'일주일에 여러 날 탄다면 7일 정기권과 일일권 가격을 비교해 보세요.',routes:[1,19,17,18,9,0]},
+  commute:{pass:30,hour:1,why:'한 달 동안 반복해서 탄다면 30일 정기권이 어울려요.',routes:[17,12,1,19,0]},
+  long:{pass:365,hour:1,why:'일 년 내내 생활 교통수단으로 탄다면 365일 정기권이 어울려요.',routes:[14,6,10,3,5]}
 };
-const courseMinutes=[60,40,50,80,60,120]; // courses 배열 순서와 같은 예시 소요 시간
 const won=n=>n.toLocaleString('ko-KR')+'원';
 function drawRec(root){
   const recForm=root.querySelector('.rec-form');
@@ -283,8 +280,8 @@ function drawRec(root){
   if(!isDay&&three.checked)recForm.querySelector('[name="hour"][value="2"]').checked=true;
   const hour=+recForm.querySelector('[name="hour"]:checked').value;
   const limit=hour*60-10; // 반납 여유 10분
-  let ids=t.routes.filter(i=>courseMinutes[i]<=limit);
-  if(!ids.length)ids=[1,2].filter(i=>courseMinutes[i]<=limit);
+  let ids=t.routes.filter(i=>courses[i].min<=limit);
+  if(!ids.length)ids=[13,11,8].filter(i=>courses[i].min<=limit);
   const name=(isDay?'일일권':`정기권 ${t.pass}일`)+` · 1회 ${hour}시간`;
   const same=isDay?'':`<p>같은 ${hour}시간 일일권(${won(passPrice.day[hour-1])})과 비교하면 ${t.pass}일 중 ${+(passPrice[t.pass][hour-1]/passPrice.day[hour-1]).toFixed(1)}일 넘게 탈 때 정기권이 더 저렴해요.</p>`;
   const warn=isDay?'':'<p class="rec-warn">정기권에는 3시간권이 없어요. 3시간을 이어 타려면 일일권을 선택하세요.</p>';
@@ -292,10 +289,16 @@ function drawRec(root){
   const wasOpen=!!root.querySelector('.rec-routes[open]'); // 경로를 펼쳐 둔 상태 유지
   const pay=root.id==='pass-rec'?`<div class="pay-btns"><button type="button" class="btn yellow" data-pay="buy">${price} 결제하기</button><button type="button" class="btn pay-gift" data-pay="gift">이용권 선물하기</button></div><p class="pay-note">시안 화면이며 실제 결제되지 않습니다.</p>`:'';
   const goBtn=root.id==='pass-rec'?'':`<div class="pay-btns"><button type="button" class="btn go-pay">이 이용권 결제하러 가기 →</button></div>`;
+  if(root.id!=='pass-rec'){ // 홈: 핵심만 보여 주고 자세한 내용은 이용권·코스 페이지에서 확인
+    const r0=ids[0];
+    root.querySelector('.rec-result').innerHTML=`<span class="kicker">추천 이용권</span><h3>${name}</h3><b class="rec-price">${price}</b><p>${t.why}</p>
+    <div class="rec-links"><a class="btn yellow" href="#pass">이용권 자세히 보기</a>${r0!==undefined?`<a class="btn rec-ghost" href="#course/${r0}">추천 경로 보기</a>`:''}</div>`;
+    return;
+  }
   root.querySelector('.rec-result').innerHTML=`<span class="kicker">추천 이용권</span><h3>${name}</h3><b class="rec-price">${price}</b>${pay}
     <p>${t.why}</p>${same}<p>${isDay?'첫 대여부터 24시간':`${t.pass}일`} 동안, 매번 ${hour}시간 이내에 반납하면 다시 빌릴 수 있어요. 초과하면 5분당 200원이 추가됩니다.</p>${warn}${goBtn}
     <details class="rec-routes"${wasOpen?' open':''}><summary>${hour}시간 안에 달리기 좋은 경로 (예시)</summary>
-    ${ids.slice(0,2).map(i=>{const c=courses[i];return `<a class="rec-route" href="#course/${i}"><b>${c.t} →</b><span>${c.spots[0][0]} → ${c.spots[c.spots.length-1][0]}</span><span>${c.dist} · ${c.time} · 난이도 ${c.lv}</span></a>`}).join('')}
+    ${ids.slice(0,2).map(i=>{const c=courses[i];return `<a class="rec-route" href="#course/${i}"><b>${c.t} →</b><span>${c.tag}</span><span>${c.dist} · ${c.time} · ${c.area}</span></a>`}).join('')}
     <a class="btn yellow" href="#stations">출발 대여소 찾기</a></details>`;
   root.querySelectorAll('[data-pay]').forEach(b=>{b.onclick=()=>openPay(b.dataset.pay,name,price)});
 }
@@ -356,3 +359,28 @@ bindRec(document.querySelector('#rec'));
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rail]');if(b){const r=document.querySelector('#rail');r.scrollBy({left:+b.dataset.rail*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
 onhashchange=render;render();
+
+
+/* 처음이세요?: 스크롤에 따라 가운데 선이 채워지고, 각 단계가 서서히 올라오며 나타납니다. */
+(function(){
+  const tl=document.querySelector('#tl');
+  if(!tl)return;
+  const fill=tl.querySelector('.tl-fill'),steps=[...tl.querySelectorAll('.tl-step')];
+  function update(){
+    if(!tl.offsetHeight)return;
+    const r=tl.getBoundingClientRect(),y=innerHeight*.5; // 화면 가운데 높이까지 채움
+    const h=Math.min(r.height,Math.max(0,y-r.top));
+    fill.style.height=h+'px';
+    steps.forEach(s=>{
+      const d=s.querySelector('.tl-dot').getBoundingClientRect();
+      s.classList.toggle('on',d.top+d.height/2<=y);
+    });
+  }
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -30% 0px',threshold:.2});
+    steps.forEach(s=>io.observe(s));
+  }else steps.forEach(s=>s.classList.add('in'));
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  update();
+})();

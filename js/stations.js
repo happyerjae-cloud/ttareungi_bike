@@ -2,8 +2,8 @@
    대여소 위치는 js/station-data.js (2026년 6월 기준), 자전거 수는 예시 값입니다. */
 const stationList = stationData.map(([id, name, gu, lat, lng, count]) => ({ id, name, gu, count, pos: [lat, lng] }));
 const stationById = new Map(stationList.map(s => [s.id, s]));
-// courses(js/main.js) 순서와 같은 출발 대여소 번호
-const courseStarts = [207, 3552, 310, 2645, 5885, 1537];
+// courses(js/main.js) 순서와 같은 출발 대여소 번호 (코스 데이터의 출발지 앞 숫자)
+const courseStarts = SISUL_COURSES.map(c => +(c.start.match(/^\d+/) || [0])[0]);
 const LIST_MAX = 50;    // 목록에 보여 줄 가까운 대여소 수
 const MARKER_MAX = 150; // 지도에 한 번에 그릴 핀 수
 const DEFAULT_POS = [37.5251, 126.9280]; // 위치를 알 수 없을 때의 기준: 여의도
@@ -92,13 +92,13 @@ const svgIcon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function stationsHtml() {
   const routes = courses.map((c, i) => `
     <article class="route-card">
-      ${artSvg(c.c, i)}
+      ${artImg(c, i)}
       <span class="kicker">${c.tag}</span>
       <h3>${c.t}</h3>
-      <p>${c.spots[0][0]} → ${c.spots[c.spots.length - 1][0]}</p>
+      <p>${c.dist} · ${c.time}</p>
       ${metaChips(c)}
       <div class="route-btns">
-        <button type="button" data-start="${i}">지도에서 출발점 보기</button>
+        <button type="button" data-start="${i}"${stationById.has(courseStarts[i]) ? '' : ' disabled title="출발 대여소 위치 정보가 없어요"'}>지도에서 출발점 보기</button>
         <a href="#course/${i}">코스 읽기 →</a>
       </div>
     </article>`).join('');
