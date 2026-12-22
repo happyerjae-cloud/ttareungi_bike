@@ -2012,15 +2012,15 @@ header.slim .brand { transform: scale(.9); }
   .faq-wrap details { padding: 16px 2px; }
 }
 
-/* 모바일 히어로: 인물이 가운데 오도록 영상을 확대·이동하고, 어두운 그라데이션을 줄입니다. */
+/* 모바일 히어로: 인물이 가운데 오도록 영상을 확대·이동하고, 어두운 그라데이션을 줄입니다.
+   영상 폭 170% · 왼쪽 -68vw 이면 오른쪽 끝이 화면(100vw)을 넘어 가장자리에 빈 곳이 생기지 않습니다. */
 @media (max-width: 850px) {
-  .mint { height: clamp(660px, 178vw, 760px); background: linear-gradient(180deg, #7a8186 0, #8e9ca6 55%, #a6b4c0 100%); } /* 영상 오른쪽 끝이 비는 부분을 배경색으로 이어 줌 */
+  .mint { height: clamp(700px, 186vw, 800px); background: linear-gradient(180deg, #7a8186 0, #8e9ca6 55%, #a6b4c0 100%); }
   .mint:before { background: linear-gradient(180deg, rgba(0,0,0,.42) 0, rgba(0,0,0,0) 50%); }
   .hero-video {
-    inset: auto auto 0 -60vw; width: 150vw; height: auto; aspect-ratio: 16 / 9;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%), linear-gradient(90deg, #000 90%, transparent);
-    mask-image: linear-gradient(180deg, transparent 0, #000 30%), linear-gradient(90deg, #000 90%, transparent);
-    -webkit-mask-composite: source-in; mask-composite: intersect;
+    inset: auto auto 0 -68vw; width: 170vw; height: auto; aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 30%);
   }
   .hero-text h1 { text-shadow: 0 2px 14px rgba(0,0,0,.35); }
 }
