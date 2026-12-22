@@ -1977,3 +1977,74 @@ header.slim .brand { transform: scale(.9); }
 .course-map figcaption { margin-top: 8px; font-size: 12px; color: var(--sub); text-align: center; }
 @media (max-width: 850px) { .course-ptsmap { grid-template-columns: 1fr; gap: 18px; } }
 .course-ptsbox .actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 모바일: "따릉이가 처음이세요?" 를 더 촘촘하게 (화면 높이에 비례하던 단계 간격을 고정값으로) */
+@media (max-width: 850px) {
+  .tl-step { min-height: 0; padding: 22px 0 22px 62px; }
+  .tl-step.l .tl-body, .tl-step.r .tl-body { text-align: left; }
+  .tl-ico svg { width: 96px; height: 72px; margin: 0 0 10px; }
+  .tl-body b { font-size: 12px; }
+  .tl-body h3 { font-size: 21px; margin-top: 2px; }
+  .tl-body p { font-size: 15px; margin-top: 6px; line-height: 1.6; }
+  .tl-dot { width: 40px; height: 40px; margin: -20px 0 0 -20px; font-size: 17px; border-width: 3px; }
+  .tl-line { left: 24px; }
+}
+
+/* 모바일: 섹션 위아래 여백과 큰 요소 크기를 줄여 홈이 너무 길지 않게 */
+@media (max-width: 850px) {
+  #view-home section { padding-top: 48px; padding-bottom: 32px; }
+  #view-home section.gap-top { padding-top: 48px; }
+  #view-home .more { padding-top: 0; padding-bottom: 0; }
+  #view-home h2 { font-size: clamp(22px, 6vw, 26px); }
+  .mint { height: clamp(520px, 138vw, 600px); }
+  /* 브랜드 스토리: 카드 높이 축소 */
+  .hs-card:nth-child(5n+1) { width: 240px; min-height: 230px; }
+  .hs-card:nth-child(5n+2) { width: 270px; min-height: 190px; }
+  .hs-card:nth-child(5n+3) { width: 230px; min-height: 260px; }
+  .hs-card:nth-child(5n+4) { width: 260px; min-height: 200px; }
+  .hs-card:nth-child(5n+5) { width: 280px; min-height: 240px; }
+  .hs-card { padding: 20px 18px; margin-right: 12px; }
+  /* 앱 다운로드: 폰 이미지 영역 축소 */
+  .cta .r { min-height: 250px; }
+  .phone { width: 120px; }
+  .phone.p1 { left: calc(50% - 112px); }
+  .phone.p2 { left: calc(50% - 8px); }
+  .faq-wrap details { padding: 16px 2px; }
+}
+
+/* 모바일 히어로: 인물이 가운데 오도록 영상을 확대·이동하고, 어두운 그라데이션을 줄입니다. */
+@media (max-width: 850px) {
+  .mint { height: clamp(660px, 178vw, 760px); background: linear-gradient(180deg, #7a8186 0, #8e9ca6 55%, #a6b4c0 100%); } /* 영상 오른쪽 끝이 비는 부분을 배경색으로 이어 줌 */
+  .mint:before { background: linear-gradient(180deg, rgba(0,0,0,.42) 0, rgba(0,0,0,0) 50%); }
+  .hero-video {
+    inset: auto auto 0 -60vw; width: 150vw; height: auto; aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%), linear-gradient(90deg, #000 90%, transparent);
+    mask-image: linear-gradient(180deg, transparent 0, #000 30%), linear-gradient(90deg, #000 90%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  .hero-text h1 { text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+}
+
+/* 모바일: 홈 추천 결과 박스를 작게, 버튼 두 개는 반반 */
+@media (max-width: 850px) {
+  #rec .rec-result { padding: 20px 18px; border-radius: 20px; }
+  #rec .rec-result h3 { font-size: 19px; margin-top: 6px; }
+  #rec .rec-price { font-size: 30px; line-height: 1.15; margin-top: 2px; }
+  #rec .rec-result p { font-size: 14px; margin-top: 6px; }
+  #rec .rec-result .rec-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0; padding-top: 16px; }
+  #rec .rec-result .rec-links .btn { width: 100%; margin: 0; padding: 12px 6px; font-size: 14px; text-align: center; }
+}
+
+/* 모바일: 섹션 제목 아래 가로줄 제거 */
+@media (max-width: 850px) {
+  .sec-h:after, .faq-wrap h2:after { display: none; }
+  .sec-h { margin-bottom: 26px; }
+}
+
+/* 히어로 제목의 "따릉이"를 흰색으로 */
+.mint .hero-text .green { color: #fff; }
+
+/* 브랜드 스토리: 잡고 끌 수 있게 (세로 스크롤은 그대로 허용) */
+.hs-view { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.hs-view.drag { cursor: grabbing; }
+.hs-track { will-change: transform; }

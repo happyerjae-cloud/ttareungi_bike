@@ -153,11 +153,51 @@ function initStory(root){
   rangeIO=new IntersectionObserver(es=>es.forEach(e=>root.classList.toggle('in',e.isIntersecting)),{rootMargin:'-50% 0px -50% 0px'});
   rangeIO.observe(root);
 }
-/* 홈 브랜드 스토리: 카드를 한 번 복제해 끊김 없이 흐르는 자동 롤링 (CSS 애니메이션) */
+/* 홈 브랜드 스토리: 카드를 한 번 복제해 끊김 없이 흐르는 자동 롤링.
+   마우스·터치로 잡고 끌 수 있고, 놓으면 관성으로 조금 더 흐른 뒤 다시 자동으로 흐릅니다. (동작 줄이기 설정이면 CSS 가로 스크롤만 사용) */
 (function(){
-  const t=document.querySelector('.hs-track');
+  const t=document.querySelector('.hs-track'),view=t&&t.parentElement;
   if(!t)return;
   [...t.children].forEach(li=>{const c=li.cloneNode(true);c.setAttribute('aria-hidden','true');t.appendChild(c)});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  t.style.animation='none';
+  let x=0,half=0,vel=0,last=0,dragging=false,hover=false,visible=true,sx=0,sPos=0,lx=0,lt=0;
+  const measure=()=>{half=t.scrollWidth/2};
+  measure();addEventListener('resize',measure);addEventListener('load',measure);
+  const wrap=v=>half?((v%half)+half)%half:v;
+  const draw=()=>{t.style.transform=`translate3d(${-x}px,0,0)`};
+  const SECONDS=45; // 한 바퀴 시간 (예전 CSS 애니메이션과 같은 속도)
+  function frame(ts){
+    const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
+    if(visible&&!dragging){
+      if(Math.abs(vel)>8){x=wrap(x+vel*dt);vel*=Math.pow(.005,dt)} // 놓은 뒤 관성: 1초에 약 99.5% 감속
+      else{vel=0;if(!hover&&half)x=wrap(x+half/SECONDS*dt)}
+      draw();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  view.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    dragging=true;vel=0;sx=e.clientX;sPos=x;lx=e.clientX;lt=performance.now();
+    view.classList.add('drag');try{view.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  view.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    x=wrap(sPos-(e.clientX-sx));draw();
+    const now=performance.now(),dt=(now-lt)/1000;
+    if(dt>0){vel=.7*vel+.3*(-(e.clientX-lx)/dt)} // 잡고 끈 속도(오른쪽으로 끌면 x는 줄어듦)
+    lx=e.clientX;lt=now;
+  });
+  const end=e=>{
+    if(!dragging)return;dragging=false;view.classList.remove('drag');
+    if(performance.now()-lt>80)vel=0; // 멈춘 채로 놓으면 관성 없음
+    vel=Math.max(-2000,Math.min(2000,vel));
+  };
+  view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
+  view.addEventListener('mouseenter',()=>hover=true);view.addEventListener('mouseleave',()=>hover=false);
+  view.addEventListener('dragstart',e=>e.preventDefault());
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>visible=es[0].isIntersecting).observe(view);
 })();
 
 /* 휠·키보드 한 번에 한 장면씩 이동. 동작 줄이기 설정에서는 기본 스크롤을 그대로 둡니다. */
