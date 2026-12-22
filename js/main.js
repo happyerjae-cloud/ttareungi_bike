@@ -41,7 +41,7 @@ const steps=[
 ['이용권 준비','따릉이 앱에서 이용할 시간에 맞춰 이용권을 구매하세요.','가끔 탄다면 일일권, 자주 탄다면 정기권을 살펴보세요. 기본시간은 한 번 빌릴 때마다 적용됩니다.'],
 ['대여소 찾기','앱 지도에서 가까운 대여소와 대여 가능한 자전거 수를 확인하세요.','출발지와 목적지 주변의 대여소를 모두 찾아두세요. 이동하는 동안 수량이 바뀔 수 있어요.'],
 ['QR로 대여','앱에서 대여하기를 누르고 자전거의 QR 코드를 스캔하세요.','카메라 접근을 허용하고 QR 코드를 화면 안에 맞춰 주세요. 잠금이 풀리고 앱에 대여 중으로 표시되는지 확인하세요.'],
-['반납 확인','대여소에 자전거를 세우고 뒷바퀴 잠금장치를 내린 뒤 반납 완료 알림을 확인하세요.','앱에 대여 중으로 표시되면 반납이 끝나지 않았을 수 있어요. 자전거 번호와 대여소 이름을 확인해 고객센터에 문의하세요.']];
+['반납하기','대여소에 자전거를 세우고 뒷바퀴 잠금장치를 내린 뒤 반납 완료 알림을 확인하세요.','앱에 대여 중으로 표시되면 반납이 끝나지 않았을 수 있어요. 자전거 번호와 대여소 이름을 확인해 고객센터에 문의하세요.']];
 const cardsHtml=cur=>steps.map(([a,b],i)=>`<a class="card${i===cur?' cur':''}" href="#guide/${i}" ${i===cur?'aria-current="step"':''}><b>STEP 0${i+1}</b><svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg><h3>${a}</h3><p>${b}</p></a>`).join('');
 
 const faq=[
@@ -116,14 +116,49 @@ function courseHtml(v){
   window.railGo=go;window.railCur=cur;
 })();
 
-/* 이용 방법 페이지 보강: 따릉이 공식 「대여 방법」 안내(bikeseoul.com)를 정리한 내용 */
-const rentFlow=['따릉이 앱을 실행하고 이용권을 결제합니다.','‘대여하기’를 누르고 단말기의 QR 코드를 스캔합니다.','잠금장치가 열리면 자전거를 거치대에서 분리해 이용합니다.'];
-const safeTips=[['잠긴 채로 끌고 가지 마세요','잠겨 있는 자전거를 끌고 가면 경보음이 울려요.'],['출발 전에 점검하세요','타이어, 브레이크, 체인을 확인하고 안전하게 운전하세요.'],['이것만은 꼭 지켜 주세요','음주 운전, 주행 중 휴대전화 사용, 이어폰 사용은 금지예요.']];
-const guideExtra=i=>{
-  const flow=i===2?`<div class="g-flow"><h3>QR 단말기형 따릉이 대여 방법</h3><p class="g-lead">2020년부터 도입된 따릉이는 단말기가 뒷바퀴 위쪽에 있어요. 아래 세 단계로 빌릴 수 있어요.</p><ol>${rentFlow.map(t=>`<li>${t}</li>`).join('')}</ol>
-    <div class="g-video"><iframe src="https://www.youtube-nocookie.com/embed/2i2FpMWQBnU" title="QR단말기형 따릉이 대여 방법 안내 영상" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`:'';
-  return flow+`<div class="g-safe"><h3>이용할 때 알아 두세요</h3><ul>${safeTips.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p class="g-src">출처: 서울자전거 따릉이 ‘대여 방법’ 안내(bikeseoul.com). 정리·표현은 이 시안에 맞게 다듬었어요.</p></div>`;
+/* 이용 방법 상세: 따릉이_홈페이지_이용방법_상세안내.md 내용 (공식 대여 방법·반납 및 재대여 방법 안내를 시안에 맞게 재구성) */
+const guideData=[
+ {title:'이용하기 전에 이용권을 준비해 주세요',intro:'따릉이 앱에서 이용권을 구매한 뒤 자전거를 대여할 수 있어요.',
+  list:[['따릉이 앱을 실행해 주세요.','자전거 대여에 사용할 따릉이 앱을 열어 주세요.'],['이용권을 선택해 주세요.','이용 계획에 맞는 이용권을 선택해 주세요. 이용권 종류와 요금은 ‘이용권 안내’에서 확인할 수 있어요.'],['결제를 완료해 주세요.','이용권 구매를 마쳤다면 대여할 자전거를 찾아보세요.']],
+  box:{kind:'info',b:'실제 이용권 구매는 공식 따릉이 앱에서 진행해 주세요.',t:'이 사이트는 개인 포트폴리오용 리뉴얼 시안입니다.'},
+  acts:[['이용권 안내 보기','#pass'],['다음: 대여소 찾기','#guide/1']]},
+ {title:'가까운 대여소와 자전거를 확인해 주세요',intro:'따릉이 앱 지도에서 주변 대여소와 대여 가능한 자전거 수를 확인해 주세요.',
+  list:[['앱에서 대여소 지도를 확인해 주세요.','출발할 장소 주변의 대여소를 찾아보세요.'],['대여 가능한 자전거 수를 확인해 주세요.','이용할 자전거가 있는 대여소를 선택해 주세요.'],['대여소로 이동해 주세요.','도착한 뒤 대여할 자전거를 고르고, 다음 단계의 QR 대여를 진행해 주세요.']],
+  box:{kind:'info',b:'도착할 곳의 대여소도 미리 확인해 주세요.',t:'반납할 위치를 알아두면 이동 계획을 세우기 편해요.'},
+  note:'이 사이트의 대여소 정보는 예시입니다. 실제 대여 가능 수량은 공식 따릉이 앱에서 확인해 주세요.',
+  acts:[['대여소 찾기','#stations'],['다음: QR로 대여','#guide/2']]},
+ {title:'QR코드를 스캔하고 잠금 해제를 확인해 주세요',intro:'QR형 따릉이의 단말기는 뒷바퀴 위쪽에 있어요. 앱에서 QR코드를 스캔해 대여해 주세요.',
+  list:[['앱에서 ‘대여하기’를 눌러 주세요.','이용권을 준비한 뒤 대여를 시작해 주세요.'],['자전거 단말기의 QR코드를 스캔해 주세요.','뒷바퀴 위쪽에 있는 QR코드를 휴대폰으로 비춰 주세요.'],['잠금장치가 열렸는지 확인해 주세요.','잠금이 풀린 뒤 자전거를 거치대에서 꺼내 주세요.'],['자전거 상태를 확인하고 출발해 주세요.','타이어, 브레이크, 체인에 이상이 없는지 확인해 주세요.']],
+  box:{kind:'warn',b:'잠금이 풀리기 전에 자전거를 끌지 마세요.',t:'잠긴 자전거를 끌고 가면 경보음이 울려요.'},
+  note:'음주 운전, 주행 중 휴대전화 사용, 이어폰 사용은 금지예요.',
+  video:{id:'2i2FpMWQBnU',title:'QR단말기형 따릉이 대여 방법 안내 영상',label:'대여 안내 영상'},
+  acts:[['대여 안내 영상 보기','video'],['다음: 반납하기','#guide/3']],lock:true},
+ {title:'대여소에 반납하고 완료 알림까지 확인해 주세요',intro:'자전거를 세우는 것만으로는 반납이 끝나지 않아요. 잠금장치를 잠근 뒤 반납 완료 알림까지 확인해 주세요.',
+  list:[['따릉이 대여소로 이동해 주세요.','안내간판이 있는 대여소에 자전거를 반납해 주세요.'],['자전거를 거치대에 세워 주세요.','자전거를 거치대에 올려놓고 안정적으로 세워 주세요.'],['뒷바퀴 잠금장치를 내려 주세요.','잠금장치를 아래로 당겨 잠가 주세요.'],['반납 안내 음성과 알림을 확인해 주세요.','반납되었다는 안내 음성을 듣고, 휴대폰으로 전송되는 반납 완료 알림까지 확인해 주세요.']],
+  box:{kind:'ok',b:'반납 완료 알림까지 확인해야 안심할 수 있어요.',t:'반납이 완료된 것을 확인한 후 자리를 떠나 주세요.'},
+  note:'다시 이용하려면 반납이 완료된 뒤 재대여해 주세요.',
+  fold:{q:'반납 완료가 확인되지 않나요?',a:'앱에 대여 중으로 표시되면 반납이 끝나지 않았을 수 있어요. 자전거 번호와 대여소 이름을 확인해 고객센터에 문의하세요.'},
+  video:{id:'qV8lem9vy8U',title:'QR단말기형 따릉이 반납 및 재대여 방법 안내 영상',label:'반납 안내 영상'},
+  acts:[['반납 안내 영상 보기','video'],['자주 묻는 질문','#help']],lock:true}];
+const lockInfo={title:'이용 중 잠깐 멈출 때는 임시잠금',intro:'이용 중 잠시 자전거를 세워둘 때는 대여소 밖에서도 임시잠금을 사용할 수 있어요.',
+  list:[['잠금장치를 잠가 주세요.','자전거의 잠금장치를 아래로 당겨 주세요.'],['앱에서 임시잠금 상태를 확인해 주세요.','따릉이 앱에 임시잠금 메시지가 표시되는지 확인해 주세요.'],['다시 출발할 때 앱에서 해제해 주세요.','앱의 ‘임시잠금 해제’ 버튼을 눌러 주세요.']],
+  b:'임시잠금은 반납 완료가 아니에요.',t:'이용을 마치려면 대여소에서 반납하고 완료 알림을 확인해 주세요.'};
+const gList=l=>`<ol class="g-steps">${l.map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join('')}</ol>`;
+const guideDetail=i=>{
+  const d=guideData[i],st=steps[i];
+  const acts=d.acts.map(([t,h],k)=>h==='video'?`<button type="button" class="btn ghost" data-scroll="guide-video">${t}</button>`:`<a class="btn${k?'':' ghost'}" href="${h}">${t}</a>`).join('');
+  return `<article id="detail" class="g-detail t${i}"><div class="g-head"><svg class="g-art" viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg>
+    <div><small>STEP 0${i+1} · ${st[0]}</small><h3>${d.title}</h3><p>${d.intro}</p></div></div>
+    ${gList(d.list)}
+    <div class="g-box ${d.box.kind}"><b>${d.box.b}</b><span>${d.box.t}</span></div>
+    ${d.note?`<p class="g-note">${d.note}</p>`:''}
+    ${d.fold?`<details class="g-fold"><summary>${d.fold.q}</summary><p>${d.fold.a}</p></details>`:''}
+    ${d.video?`<div class="g-video" id="guide-video"><iframe src="https://www.youtube-nocookie.com/embed/${d.video.id}" title="${d.video.title}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="g-cap">${d.video.label} · 설명을 읽는 것만으로도 이용 방법을 이해할 수 있도록 영상은 보조 자료로 두었어요.</p>`:''}
+    <div class="actions g-acts">${acts}</div></article>
+  ${d.lock?`<div class="g-lock"><small>별도 안내</small><h3>${lockInfo.title}</h3><p>${lockInfo.intro}</p>${gList(lockInfo.list)}<div class="g-box info"><b>${lockInfo.b}</b><span>${lockInfo.t}</span></div></div>`:''}
+  <p class="g-src">출처: 서울자전거 따릉이 공식 대여 방법 및 반납·재대여 방법 안내. 문구와 구성은 리뉴얼 시안에 맞게 재구성했습니다.</p>`;
 };
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scroll]');if(b){const t=document.getElementById(b.dataset.scroll);if(t)t.scrollIntoView({behavior:behavior(),block:'center'})}});
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
 
 /* 브랜드 스토리: 홈과 #brand 에서 같은 장면을 사용합니다. */
@@ -303,7 +338,7 @@ function render(){
     page.innerHTML=courseHtml(v);
   }else{
     const body={
-      guide:`<p>궁금한 단계를 선택하면 자세한 안내가 열려요.</p><div class="grid">${cardsHtml(i)}</div><article id="detail"><h3>0${i+1}　${steps[i][0]}</h3><p>${steps[i][2]}</p></article>${guideExtra(i)}<a class="btn" href="#${i===3?'help':'guide/'+(i+1)}">${i===3?'자주 묻는 질문':'다음 단계 →'}</a>`,
+      guide:`<p>궁금한 단계를 선택하면 자세한 안내가 열려요.</p><div class="grid">${cardsHtml(i)}</div>${guideDetail(i)}`,
       pass:`<h3 class="pass-title">나에게 맞는 이용권 찾기</h3><p>어떻게 타는지 고르면 어울리는 이용권과 라이딩 경로를 안내해 드려요.</p>
       <div class="rec" id="pass-rec"></div>
       <h3 class="pass-title pass-detail">자세한 이용권 안내</h3>

@@ -1902,24 +1902,10 @@ section.gap-top { padding-top: 130px; }
 .faq-wrap details { background: transparent; border: 0; border-top: 1px solid #cfdcd5; border-radius: 0; padding: 22px 4px; margin: 0; }
 .faq-wrap details:last-of-type, #view-page details:last-of-type { border-bottom: 1px solid #cfdcd5; }
 
-/* 이용 방법: 공식 대여 방법·주의사항 */
-.g-flow, .g-safe { margin-top: 34px; }
-.g-flow h3, .g-safe h3 { margin: 0 0 8px; font-size: 24px; color: var(--ink); }
-.g-lead { margin: 0 0 18px; font-size: 16px; }
-.g-flow ol { list-style: none; counter-reset: gf; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.g-flow li { counter-increment: gf; position: relative; background: #f4f8f6; border-radius: 18px; padding: 56px 20px 22px; font-weight: bold; color: var(--ink); line-height: 1.55; }
-.g-flow li::before { content: counter(gf); position: absolute; left: 20px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 16px; line-height: 30px; text-align: center; }
-.g-video { position: relative; max-width: 860px; margin-top: 20px; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; }
+/* 이용 방법: 공통 */
+.g-video { position: relative; max-width: 860px; margin-top: 24px; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; }
 .g-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.g-safe ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid #cfdcd5; }
-.g-safe li { display: grid; grid-template-columns: 220px 1fr; gap: 14px; padding: 16px 4px; border-bottom: 1px solid #cfdcd5; }
-.g-safe li b { color: var(--ink); }
-.g-safe li span { color: var(--sub); }
-.g-src { margin: 12px 0 0; font-size: 13px; color: var(--sub); }
-@media (max-width: 850px) {
-  .g-flow ol { grid-template-columns: 1fr; }
-  .g-safe li { grid-template-columns: 1fr; gap: 4px; }
-}
+.g-src { margin: 22px 0 0; font-size: 13px; color: var(--sub); }
 
 /* 히어로 영상 (PC·모바일 공통) */
 .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 85%; display: block; background: #8e9ca6; }
@@ -2054,3 +2040,63 @@ header.slim .brand { transform: scale(.9); }
   nav.open { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
   nav.open .nav-user { margin: 0 -24px; padding-left: 24px; padding-right: 24px; }
 }
+
+/* 햄버거 메뉴 사용자 영역: 모두 왼쪽 정렬 (로그인 / 로그인 후엔 마이페이지 옆에 로그아웃) */
+@media (max-width: 1100px) {
+  nav.open .nav-user { justify-content: flex-start; column-gap: 20px; }
+  .nav-user .login { margin-left: 0; }
+}
+
+/* 로그인 상태: 로그아웃만 오른쪽 끝으로 (좌우 안쪽 여백 24px 로 동일) */
+@media (max-width: 1100px) {
+  .nav-user .my-link:not([hidden]) ~ .login { margin-left: auto; }
+}
+
+/* 모바일: 홈 추천 박스의 가격 아래 안내 문구는 숨김 */
+@media (max-width: 850px) {
+  #rec .rec-result p { display: none; }
+}
+
+/* 이용 방법 상세: 큰 이미지 + 번호 순서 + 단계별 안내 */
+.g-detail { margin-top: 14px; padding: clamp(22px, 3vw, 36px); }
+.g-detail.t1 { background: #fff7dc; } .g-detail.t2 { background: #e8f5ff; } .g-detail.t3 { background: var(--mint); }
+.g-head { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; }
+.g-art { width: 100%; height: auto; background: rgba(255,255,255,.55); border-radius: 20px; padding: 14px; }
+.g-detail small { font-size: 13px; font-weight: bold; letter-spacing: .08em; color: var(--btn-d); }
+.g-detail h3 { margin: 6px 0 8px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.35; color: var(--ink); }
+.g-detail .g-head p { margin: 0; font-size: 16px; }
+.g-steps { list-style: none; counter-reset: gs; padding: 0; margin: 26px 0 0; display: grid; gap: 12px; }
+.g-steps li { counter-increment: gs; position: relative; display: grid; gap: 2px; background: #fff; border-radius: 16px; padding: 16px 18px 16px 62px; }
+.g-steps li::before { content: counter(gs); position: absolute; left: 18px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 15px; font-weight: 800; line-height: 30px; text-align: center; }
+.g-steps b { color: var(--ink); font-size: 17px; }
+.g-steps span { color: var(--sub); font-size: 15px; line-height: 1.6; }
+.g-box { display: grid; gap: 2px; margin-top: 18px; padding: 16px 20px; border-radius: 16px; border-left: 5px solid var(--brand); background: rgba(255,255,255,.75); }
+.g-box b { color: var(--ink); font-size: 16px; }
+.g-box span { color: var(--sub); font-size: 15px; }
+.g-box.warn { border-left-color: #e0a100; background: #fff3cf; }
+.g-box.ok { border-left-color: var(--brand); background: #e3f4ea; }
+.g-note { margin: 12px 2px 0; font-size: 14px; }
+.g-fold { margin-top: 14px; border: 0; background: rgba(255,255,255,.75); border-radius: 14px; padding: 14px 18px; }
+.g-fold summary { cursor: pointer; font-weight: bold; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.g-fold summary::-webkit-details-marker { display: none; }
+.g-fold summary::after { content: "+"; color: var(--brand); font-size: 18px; line-height: 1; }
+.g-fold[open] summary::after { content: "−"; }
+.g-fold p { margin: 10px 0 0; font-size: 15px; }
+.g-cap { margin: 8px 2px 0; font-size: 13px; }
+.g-acts { margin-top: 24px; gap: 10px; flex-wrap: wrap; justify-content: flex-start; }
+.g-lock { margin-top: 28px; border: 1px solid #dae6df; border-radius: 22px; padding: clamp(22px, 3vw, 32px); }
+.g-lock small { font-size: 13px; font-weight: bold; letter-spacing: .08em; color: var(--btn-d); }
+.g-lock h3 { margin: 6px 0 6px; font-size: clamp(20px, 2.4vw, 26px); color: var(--ink); }
+.g-lock > p { margin: 0; font-size: 16px; }
+.g-lock .g-steps li { background: #f4f8f6; }
+@media (max-width: 850px) {
+  .g-head { grid-template-columns: 110px 1fr; gap: 16px; align-items: start; }
+  .g-art { padding: 8px; border-radius: 14px; }
+  .g-detail h3 { font-size: 20px; }
+  .g-detail .g-head p { font-size: 15px; }
+  .g-steps li { padding: 14px 14px 14px 56px; }
+  .g-steps li::before { left: 14px; top: 14px; }
+  .g-acts .btn { flex: 1 1 calc(50% - 10px); min-width: 0; padding-left: 10px; padding-right: 10px; }
+}
+.g-acts .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--brand); }
+.g-acts .btn.ghost:hover { background: var(--brand); color: #fff; }
