@@ -42,7 +42,7 @@ const steps=[
 ['대여소 찾기','앱 지도에서 가까운 대여소와 대여 가능한 자전거 수를 확인하세요.','출발지와 목적지 주변의 대여소를 모두 찾아두세요. 이동하는 동안 수량이 바뀔 수 있어요.'],
 ['QR로 대여','앱에서 대여하기를 누르고 자전거의 QR 코드를 스캔하세요.','카메라 접근을 허용하고 QR 코드를 화면 안에 맞춰 주세요. 잠금이 풀리고 앱에 대여 중으로 표시되는지 확인하세요.'],
 ['반납하기','대여소에 자전거를 세우고 뒷바퀴 잠금장치를 내린 뒤 반납 완료 알림을 확인하세요.','앱에 대여 중으로 표시되면 반납이 끝나지 않았을 수 있어요. 자전거 번호와 대여소 이름을 확인해 고객센터에 문의하세요.']];
-const cardsHtml=cur=>steps.map(([a,b],i)=>`<a class="card${i===cur?' cur':''}" href="#guide/${i}" ${i===cur?'aria-current="step"':''}><b>STEP 0${i+1}</b><svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg><h3>${a}</h3><p>${b}</p></a>`).join('');
+const guideNav=cur=>`<ol class="gd-steps" aria-label="이용 방법 단계">${steps.map(([a],i)=>`<li><a href="#guide/${i}"${i===cur?' aria-current="step"':''}><svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg><span class="gd-t"><i>0${i+1}</i><b class="lg">${a}</b><b class="sm">${['준비','찾기','대여','반납'][i]}</b></span>${i===cur?'<span class="sr-only"> (현재 단계)</span>':''}</a></li>`).join('')}</ol>`;
 
 const faq=[
 ['처음 빌린 곳에 반납해야 하나요?','다른 따릉이 대여소에도 반납할 수 있어요. 반납 완료 알림까지 꼭 확인하세요.'],
@@ -119,46 +119,41 @@ function courseHtml(v){
 /* 이용 방법 상세: 따릉이_홈페이지_이용방법_상세안내.md 내용 (공식 대여 방법·반납 및 재대여 방법 안내를 시안에 맞게 재구성) */
 const guideData=[
  {title:'이용하기 전에 이용권을 준비해 주세요',intro:'따릉이 앱에서 이용권을 구매한 뒤 자전거를 대여할 수 있어요.',
-  list:[['따릉이 앱을 실행해 주세요.','자전거 대여에 사용할 따릉이 앱을 열어 주세요.'],['이용권을 선택해 주세요.','이용 계획에 맞는 이용권을 선택해 주세요. 이용권 종류와 요금은 ‘이용권 안내’에서 확인할 수 있어요.'],['결제를 완료해 주세요.','이용권 구매를 마쳤다면 대여할 자전거를 찾아보세요.']],
+  list:[['앱 실행','따릉이 앱을 실행해 주세요.','자전거 대여에 사용할 따릉이 앱을 열어 주세요.'],['이용권 선택','이용권을 선택해 주세요.','이용 계획에 맞는 이용권을 선택해 주세요. 이용권 종류와 요금은 ‘이용권 안내’에서 확인할 수 있어요.'],['결제 완료','결제를 완료해 주세요.','이용권 구매를 마쳤다면 대여할 자전거를 찾아보세요.']],
   box:{kind:'info',b:'실제 이용권 구매는 공식 따릉이 앱에서 진행해 주세요.',t:'이 사이트는 개인 포트폴리오용 리뉴얼 시안입니다.'},
   acts:[['이용권 안내 보기','#pass'],['다음: 대여소 찾기','#guide/1']]},
  {title:'가까운 대여소와 자전거를 확인해 주세요',intro:'따릉이 앱 지도에서 주변 대여소와 대여 가능한 자전거 수를 확인해 주세요.',
-  list:[['앱에서 대여소 지도를 확인해 주세요.','출발할 장소 주변의 대여소를 찾아보세요.'],['대여 가능한 자전거 수를 확인해 주세요.','이용할 자전거가 있는 대여소를 선택해 주세요.'],['대여소로 이동해 주세요.','도착한 뒤 대여할 자전거를 고르고, 다음 단계의 QR 대여를 진행해 주세요.']],
+  list:[['지도 확인','앱에서 대여소 지도를 확인해 주세요.','출발할 장소 주변의 대여소를 찾아보세요.'],['수량 확인','대여 가능한 자전거 수를 확인해 주세요.','이용할 자전거가 있는 대여소를 선택해 주세요.'],['대여소 이동','대여소로 이동해 주세요.','도착한 뒤 대여할 자전거를 고르고, 다음 단계의 QR 대여를 진행해 주세요.']],
   box:{kind:'info',b:'도착할 곳의 대여소도 미리 확인해 주세요.',t:'반납할 위치를 알아두면 이동 계획을 세우기 편해요.'},
   note:'이 사이트의 대여소 정보는 예시입니다. 실제 대여 가능 수량은 공식 따릉이 앱에서 확인해 주세요.',
   acts:[['대여소 찾기','#stations'],['다음: QR로 대여','#guide/2']]},
  {title:'QR코드를 스캔하고 잠금 해제를 확인해 주세요',intro:'QR형 따릉이의 단말기는 뒷바퀴 위쪽에 있어요. 앱에서 QR코드를 스캔해 대여해 주세요.',
-  list:[['앱에서 ‘대여하기’를 눌러 주세요.','이용권을 준비한 뒤 대여를 시작해 주세요.'],['자전거 단말기의 QR코드를 스캔해 주세요.','뒷바퀴 위쪽에 있는 QR코드를 휴대폰으로 비춰 주세요.'],['잠금장치가 열렸는지 확인해 주세요.','잠금이 풀린 뒤 자전거를 거치대에서 꺼내 주세요.'],['자전거 상태를 확인하고 출발해 주세요.','타이어, 브레이크, 체인에 이상이 없는지 확인해 주세요.']],
+  list:[['대여하기','앱에서 ‘대여하기’를 눌러 주세요.','이용권을 준비한 뒤 대여를 시작해 주세요.'],['QR 스캔','자전거 단말기의 QR코드를 스캔해 주세요.','뒷바퀴 위쪽에 있는 QR코드를 휴대폰으로 비춰 주세요.'],['잠금 해제','잠금장치가 열렸는지 확인해 주세요.','잠금이 풀린 뒤 자전거를 거치대에서 꺼내 주세요.'],['출발 전 점검','자전거 상태를 확인하고 출발해 주세요.','타이어, 브레이크, 체인에 이상이 없는지 확인해 주세요.']],
   box:{kind:'warn',b:'잠금이 풀리기 전에 자전거를 끌지 마세요.',t:'잠긴 자전거를 끌고 가면 경보음이 울려요.'},
   note:'음주 운전, 주행 중 휴대전화 사용, 이어폰 사용은 금지예요.',
-  video:{id:'2i2FpMWQBnU',title:'QR단말기형 따릉이 대여 방법 안내 영상',label:'대여 안내 영상'},
-  acts:[['대여 안내 영상 보기','video'],['다음: 반납하기','#guide/3']],lock:true},
+  acts:[['다음: 반납하기','#guide/3']],lock:true},
  {title:'대여소에 반납하고 완료 알림까지 확인해 주세요',intro:'자전거를 세우는 것만으로는 반납이 끝나지 않아요. 잠금장치를 잠근 뒤 반납 완료 알림까지 확인해 주세요.',
-  list:[['따릉이 대여소로 이동해 주세요.','안내간판이 있는 대여소에 자전거를 반납해 주세요.'],['자전거를 거치대에 세워 주세요.','자전거를 거치대에 올려놓고 안정적으로 세워 주세요.'],['뒷바퀴 잠금장치를 내려 주세요.','잠금장치를 아래로 당겨 잠가 주세요.'],['반납 안내 음성과 알림을 확인해 주세요.','반납되었다는 안내 음성을 듣고, 휴대폰으로 전송되는 반납 완료 알림까지 확인해 주세요.']],
+  list:[['대여소 이동','따릉이 대여소로 이동해 주세요.','안내간판이 있는 대여소에 자전거를 반납해 주세요.'],['거치대에 세우기','자전거를 거치대에 세워 주세요.','자전거를 거치대에 올려놓고 안정적으로 세워 주세요.'],['잠금장치 잠그기','뒷바퀴 잠금장치를 내려 주세요.','잠금장치를 아래로 당겨 잠가 주세요.'],['알림 확인','반납 안내 음성과 알림을 확인해 주세요.','반납되었다는 안내 음성을 듣고, 휴대폰으로 전송되는 반납 완료 알림까지 확인해 주세요.']],
   box:{kind:'ok',b:'반납 완료 알림까지 확인해야 안심할 수 있어요.',t:'반납이 완료된 것을 확인한 후 자리를 떠나 주세요.'},
   note:'다시 이용하려면 반납이 완료된 뒤 재대여해 주세요.',
   fold:{q:'반납 완료가 확인되지 않나요?',a:'앱에 대여 중으로 표시되면 반납이 끝나지 않았을 수 있어요. 자전거 번호와 대여소 이름을 확인해 고객센터에 문의하세요.'},
-  video:{id:'qV8lem9vy8U',title:'QR단말기형 따릉이 반납 및 재대여 방법 안내 영상',label:'반납 안내 영상'},
-  acts:[['반납 안내 영상 보기','video'],['자주 묻는 질문','#help']],lock:true}];
+  acts:[['자주 묻는 질문','#help']],lock:true}];
 const lockInfo={title:'이용 중 잠깐 멈출 때는 임시잠금',intro:'이용 중 잠시 자전거를 세워둘 때는 대여소 밖에서도 임시잠금을 사용할 수 있어요.',
-  list:[['잠금장치를 잠가 주세요.','자전거의 잠금장치를 아래로 당겨 주세요.'],['앱에서 임시잠금 상태를 확인해 주세요.','따릉이 앱에 임시잠금 메시지가 표시되는지 확인해 주세요.'],['다시 출발할 때 앱에서 해제해 주세요.','앱의 ‘임시잠금 해제’ 버튼을 눌러 주세요.']],
+  list:[['잠그기','잠금장치를 잠가 주세요.','자전거의 잠금장치를 아래로 당겨 주세요.'],['상태 확인','앱에서 임시잠금 상태를 확인해 주세요.','따릉이 앱에 임시잠금 메시지가 표시되는지 확인해 주세요.'],['해제','다시 출발할 때 앱에서 해제해 주세요.','앱의 ‘임시잠금 해제’ 버튼을 눌러 주세요.']],
   b:'임시잠금은 반납 완료가 아니에요.',t:'이용을 마치려면 대여소에서 반납하고 완료 알림을 확인해 주세요.'};
-const gList=l=>`<ol class="g-steps">${l.map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join('')}</ol>`;
+const gList=l=>`<ul class="g-do">${l.map(([a,b,t])=>`<li><em>${a}</em><div><b>${b}</b><span>${t}</span></div></li>`).join('')}</ul>`;
 const guideDetail=i=>{
   const d=guideData[i],st=steps[i];
-  const acts=d.acts.map(([t,h],k)=>h==='video'?`<button type="button" class="btn ghost" data-scroll="guide-video">${t}</button>`:`<a class="btn${k?'':' ghost'}" href="${h}">${t}</a>`).join('');
+  const acts=d.acts.map(([t,h],k)=>`<a class="btn${k||d.acts.length<2?'':' ghost'}" href="${h}">${t}</a>`).join('');
   return `<article id="detail" class="g-detail t${i}"><div class="g-head"><svg class="g-art" viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg>
     <div><small>STEP 0${i+1} · ${st[0]}</small><h3>${d.title}</h3><p>${d.intro}</p></div></div>
     ${gList(d.list)}
     <div class="g-box ${d.box.kind}"><b>${d.box.b}</b><span>${d.box.t}</span></div>
     ${d.note?`<p class="g-note">${d.note}</p>`:''}
     ${d.fold?`<details class="g-fold"><summary>${d.fold.q}</summary><p>${d.fold.a}</p></details>`:''}
-    ${d.video?`<div class="g-video" id="guide-video"><iframe src="https://www.youtube-nocookie.com/embed/${d.video.id}" title="${d.video.title}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="g-cap">${d.video.label} · 설명을 읽는 것만으로도 이용 방법을 이해할 수 있도록 영상은 보조 자료로 두었어요.</p>`:''}
     <div class="actions g-acts">${acts}</div></article>
-  ${d.lock?`<div class="g-lock"><small>별도 안내</small><h3>${lockInfo.title}</h3><p>${lockInfo.intro}</p>${gList(lockInfo.list)}<div class="g-box info"><b>${lockInfo.b}</b><span>${lockInfo.t}</span></div></div>`:''}
-  <p class="g-src">출처: 서울자전거 따릉이 공식 대여 방법 및 반납·재대여 방법 안내. 문구와 구성은 리뉴얼 시안에 맞게 재구성했습니다.</p>`;
+  ${d.lock?`<div class="g-lock"><small>별도 안내</small><h3>${lockInfo.title}</h3><p>${lockInfo.intro}</p>${gList(lockInfo.list)}<div class="g-box info"><b>${lockInfo.b}</b><span>${lockInfo.t}</span></div></div>`:''}`;
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-scroll]');if(b){const t=document.getElementById(b.dataset.scroll);if(t)t.scrollIntoView({behavior:behavior(),block:'center'})}});
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
 
 /* 브랜드 스토리: 홈과 #brand 에서 같은 장면을 사용합니다. */
@@ -306,12 +301,18 @@ window.addEventListener('keydown',e=>{
 
 /* 홈: 브랜드 스토리 → 헤더(GNB) → 히어로 순서. 다른 화면에서는 헤더를 맨 위로 되돌립니다. */
 const header=document.querySelector('header');
+/* 이용 방법 단계 메뉴를 헤더 바로 아래에 붙이기 위한 실제 높이(--hh 헤더, --gs 단계 메뉴) */
+const syncVars=()=>{const r=document.documentElement.style,st=document.querySelector('.gd-steps');r.setProperty('--hh',header.offsetHeight+'px');r.setProperty('--gs',(st?st.offsetHeight:0)+'px')};
+if('ResizeObserver' in window)new ResizeObserver(syncVars).observe(header);
+addEventListener('resize',syncVars);syncVars();
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 document.addEventListener('click',e=>{ // 이미 홈일 때 로고를 누르면 맨 위로
   if(e.target.closest('a[href="#home"]')&&!viewHome.hidden)window.scrollTo({top:0,behavior:behavior()});
 });
 
+let lastK=null;
 function render(){
+  const y0=scrollY;
   destroyStations();
   closePay();
   let [k,v]=location.hash.slice(1).split('/');
@@ -338,7 +339,7 @@ function render(){
     page.innerHTML=courseHtml(v);
   }else{
     const body={
-      guide:`<p>궁금한 단계를 선택하면 자세한 안내가 열려요.</p><div class="grid">${cardsHtml(i)}</div>${guideDetail(i)}`,
+      guide:`<p class="gd-lead">이용권 준비부터 반납까지, 4단계로 알아보세요.</p>${guideNav(i)}${guideDetail(i)}`,
       pass:`<h3 class="pass-title">나에게 맞는 이용권 찾기</h3><p>어떻게 타는지 고르면 어울리는 이용권과 라이딩 경로를 안내해 드려요.</p>
       <div class="rec" id="pass-rec"></div>
       <h3 class="pass-title pass-detail">자세한 이용권 안내</h3>
@@ -353,7 +354,7 @@ function render(){
       <p class="pass-src">2026.12.21 확인 · 서울시·서울시설공단 공개 안내 기준. 요금과 정책은 바뀔 수 있으니 구매 전 최신 안내를 확인하세요.</p>`,
       help:`<p>대여와 반납 중 궁금한 내용을 선택하세요.</p>${qHtml(4)}<p>문제가 해결되지 않으면 공식 사이트의 고객센터를 이용하세요.</p>`}[k];
     const n=Object.keys(pages).indexOf(k)+1;
-    page.innerHTML=`<section><small>SEOUL BIKE　/　0${n}</small><h2>${pages[k]}</h2>${body}</section>`;
+    page.innerHTML=`<section${k==='guide'?' class="guide-sec"':''}><small>SEOUL BIKE　/　0${n}</small><h2>${pages[k]}</h2>${body}</section>`;
     if(k==='pass'){ // 홈의 추천 영역을 그대로 복사해 사용
       const box=document.querySelector('#pass-rec');
       const copy=document.querySelector('#rec .rec-wrap').cloneNode(true);
@@ -362,7 +363,14 @@ function render(){
       bindRec(box);
     }
   }
-  if(k==='guide'&&v!==undefined&&v!=='')document.querySelector('#detail').scrollIntoView({block:'nearest'});
+  if(k==='guide'){
+    syncVars();
+    if(lastK==='guide'){ // 단계만 바꿀 때: 스크롤 위치 유지, 상세 제목이 고정 영역에 가려지면 그 아래로 맞춤
+      scrollTo({top:y0,behavior:'instant'});
+      const d=document.getElementById('detail'),st=page.querySelector('.gd-steps');
+      if(d&&st&&d.getBoundingClientRect().top<header.offsetHeight+st.offsetHeight)d.scrollIntoView({behavior:'instant',block:'start'});
+    }else scrollTo(0,0); // 처음 진입: 제목과 전체 단계 메뉴가 보이는 맨 위
+  }
   else if(k==='home'&&v==='rec')document.querySelector('#rec').scrollIntoView();
   else scrollTo(0,0);
   if(k==='pass'&&goPay){
@@ -371,6 +379,7 @@ function render(){
     card.querySelector('[data-pay="buy"]').focus({preventScroll:true});
   }
   goPay=false;
+  lastK=k;
 }
 /* 홈: 이용 방식에 맞는 이용권·경로 추천 (요금은 2026.12.21 확인 기준, 경로는 시안용 예시) */
 const passPrice={day:[1000,2000,3000],7:[3000,4000],30:[5000,7000],365:[30000,40000]};

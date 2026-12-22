@@ -2059,17 +2059,9 @@ header.slim .brand { transform: scale(.9); }
 
 /* 이용 방법 상세: 큰 이미지 + 번호 순서 + 단계별 안내 */
 .g-detail { margin-top: 14px; padding: clamp(22px, 3vw, 36px); }
-.g-detail.t1 { background: #fff7dc; } .g-detail.t2 { background: #e8f5ff; } .g-detail.t3 { background: var(--mint); }
-.g-head { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; }
-.g-art { width: 100%; height: auto; background: rgba(255,255,255,.55); border-radius: 20px; padding: 14px; }
 .g-detail small { font-size: 13px; font-weight: bold; letter-spacing: .08em; color: var(--btn-d); }
 .g-detail h3 { margin: 6px 0 8px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.35; color: var(--ink); }
 .g-detail .g-head p { margin: 0; font-size: 16px; }
-.g-steps { list-style: none; counter-reset: gs; padding: 0; margin: 26px 0 0; display: grid; gap: 12px; }
-.g-steps li { counter-increment: gs; position: relative; display: grid; gap: 2px; background: #fff; border-radius: 16px; padding: 16px 18px 16px 62px; }
-.g-steps li::before { content: counter(gs); position: absolute; left: 18px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 15px; font-weight: 800; line-height: 30px; text-align: center; }
-.g-steps b { color: var(--ink); font-size: 17px; }
-.g-steps span { color: var(--sub); font-size: 15px; line-height: 1.6; }
 .g-box { display: grid; gap: 2px; margin-top: 18px; padding: 16px 20px; border-radius: 16px; border-left: 5px solid var(--brand); background: rgba(255,255,255,.75); }
 .g-box b { color: var(--ink); font-size: 16px; }
 .g-box span { color: var(--sub); font-size: 15px; }
@@ -2088,15 +2080,63 @@ header.slim .brand { transform: scale(.9); }
 .g-lock small { font-size: 13px; font-weight: bold; letter-spacing: .08em; color: var(--btn-d); }
 .g-lock h3 { margin: 6px 0 6px; font-size: clamp(20px, 2.4vw, 26px); color: var(--ink); }
 .g-lock > p { margin: 0; font-size: 16px; }
-.g-lock .g-steps li { background: #f4f8f6; }
 @media (max-width: 850px) {
-  .g-head { grid-template-columns: 110px 1fr; gap: 16px; align-items: start; }
-  .g-art { padding: 8px; border-radius: 14px; }
   .g-detail h3 { font-size: 20px; }
   .g-detail .g-head p { font-size: 15px; }
-  .g-steps li { padding: 14px 14px 14px 56px; }
-  .g-steps li::before { left: 14px; top: 14px; }
   .g-acts .btn { flex: 1 1 calc(50% - 10px); min-width: 0; padding-left: 10px; padding-right: 10px; }
 }
 .g-acts .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--brand); }
 .g-acts .btn.ghost:hover { background: var(--brand); color: #fff; }
+
+/* 홈: "따릉이, 이렇게 달려보세요" 영역에 아주 연한 회색 배경 (구분용) */
+.bg-gray { background: #f3f4f5; }
+
+
+/* ===== 이용 방법 페이지: 단계 메뉴(sticky) + 상세 ===== */
+#view-page > section.guide-sec > h2 { padding-bottom: 4px; }
+.gd-lead { margin: 0 0 28px; font-size: 17px; }
+.gd-steps { list-style: none; margin: 0; padding: 12px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 26px;
+  position: sticky; top: var(--hh, 84px); z-index: 20; background: #fff; border-bottom: 1px solid #e3ece7; }
+.gd-steps li { position: relative; }
+.gd-steps li:not(:last-child)::after { content: ""; position: absolute; top: 50%; right: -17px; width: 9px; height: 9px; margin-top: -5px;
+  border-top: 2px solid #9bb8aa; border-right: 2px solid #9bb8aa; transform: rotate(45deg); pointer-events: none; }
+.gd-steps a { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 12px 18px; border-radius: 18px; background: #fff;
+  border: 2px solid #dbe6e0; color: var(--ink); transition: border-color .15s, background-color .15s; }
+.gd-steps a:hover { border-color: #8fb8a3; background: #f7faf8; }
+.gd-steps a:focus-visible { outline: 3px solid var(--btn); outline-offset: 2px; }
+.gd-steps svg { flex: none; width: 52px; height: 40px; }
+.gd-t { display: grid; gap: 1px; min-width: 0; }
+.gd-t i { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--sub); }
+.gd-t b { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.gd-t .sm { display: none; }
+.gd-steps a[aria-current="step"] { background: #e8f5ee; border-color: var(--btn); }
+.gd-steps a[aria-current="step"] b { font-weight: 800; }
+.gd-steps a[aria-current="step"] i { color: var(--btn-d); }
+
+.g-detail { margin-top: 18px; padding: clamp(22px, 3vw, 34px); background: #f4f8f6; scroll-margin-top: calc(var(--hh, 84px) + var(--gs, 110px) + 12px); }
+#detail { scroll-margin-top: calc(var(--hh, 84px) + var(--gs, 110px) + 12px); }
+.g-head { display: grid; grid-template-columns: 76px 1fr; gap: 22px; align-items: center; }
+.g-art { width: 76px; height: auto; background: rgba(255,255,255,.7); border-radius: 16px; padding: 8px; }
+.g-do { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 10px; }
+.g-do li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; background: #fff; border-radius: 16px; padding: 16px 20px; }
+.g-do em { font-style: normal; font-weight: 800; font-size: 15px; color: var(--btn-d); background: #e8f5ee; border-radius: 999px; padding: 6px 12px; text-align: center; }
+.g-do div { display: grid; gap: 2px; }
+.g-do b { color: var(--ink); font-size: 17px; }
+.g-do span { color: var(--sub); font-size: 15px; line-height: 1.6; }
+.g-lock .g-do li { background: #f4f8f6; }
+@media (max-width: 850px) {
+  .gd-lead { margin-bottom: 18px; font-size: 15px; }
+  .gd-steps { padding: 8px 0; gap: 6px; }
+  .gd-steps li:not(:last-child)::after, .gd-steps svg { display: none; }
+  .gd-steps a { min-height: 44px; padding: 8px 4px; border-radius: 12px; justify-content: center; border-width: 2px; }
+  .gd-t { display: flex; align-items: baseline; gap: 5px; }
+  .gd-t i { font-size: 12px; letter-spacing: 0; }
+  .gd-t b { font-size: 14px; }
+  .gd-t .lg { display: none; } .gd-t .sm { display: inline; }
+  .g-head { grid-template-columns: 60px 1fr; gap: 14px; align-items: start; }
+  .g-art { width: 60px; padding: 6px; border-radius: 12px; }
+  .g-detail h3 { font-size: 20px; }
+  .g-detail .g-head p { font-size: 15px; }
+  .g-do li { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px; align-items: start; }
+  .g-do em { justify-self: start; }
+}
