@@ -76,25 +76,24 @@ function courseHtml(v){
   }
   const c=courses[idx],p=courses[idx-1],n=courses[idx+1];
   const pts=[['출발',c.start],...(c.mid?[['경유',c.mid]]:[]),['도착',c.end]];
-  return `<section><article class="post course-post" style="background:none;padding:0;margin:0 auto"><a class="crumb" href="#course">← 라이딩 코스 목록</a><span class="kicker" style="display:block">COURSE ${String(idx+1).padStart(2,'0')} · ${c.area}</span><h2>${c.t}</h2><p class="lede">${c.lede}</p>${artImg(c,idx)}
-  <div class="facts"><div><small>거리</small><b>${c.dist}</b></div><div><small>예상 소요 시간</small><b>${c.time}</b></div><div><small>지역</small><b>${c.area}</b></div><div><small>대여소</small><b>${pts.length}곳</b></div></div>
-  ${c.text.split('\n').map(t=>`<p>${t}</p>`).join('')}
+  return `<section><article class="post course-post" style="background:none;padding:0;margin:0 auto"><a class="crumb" href="#course">← 라이딩 코스 목록</a><span class="kicker" style="display:block">COURSE ${String(idx+1).padStart(2,'0')} · ${c.area}</span><h2>${c.t}</h2><div class="facts"><div><small>거리</small><b>${c.dist}</b></div><div><small>예상 소요 시간</small><b>${c.time}</b></div><div><small>지역</small><b>${c.area}</b></div><div><small>대여소</small><b>${pts.length}곳</b></div></div><div class="course-top">${artImg(c,idx)}<div class="course-follow"><h3>코스 따라가기</h3><ol class="spots">${c.path.map(a=>`<li><b>${a}</b></li>`).join('')}</ol></div></div></div>
+  <div class="course-text">${c.text.split('\n').map(t=>`<p>${t}</p>`).join('')}</div>
   ${c.imgs.length>1?`<div class="course-gallery">${c.imgs.slice(1).map((u,k)=>`<img src="${u}" alt="${c.t} 코스 사진 ${k+2}" loading="lazy">`).join('')}</div>`:''}
-  <h3>코스 따라가기</h3><ol class="spots">${c.path.map(a=>`<li><b>${a}</b></li>`).join('')}</ol>
-  <div class="course-pts">${pts.map(([k,v])=>`<div><small>${k} 대여소</small><b>${v}</b></div>`).join('')}</div>
-  <div class="actions" style="margin-top:22px"><a class="btn" href="#stations">출발할 대여소 찾기</a>${c.map?`<a class="btn ghost" href="${c.map}" target="_blank" rel="noopener noreferrer">네이버 지도에서 보기</a>`:''}</div>
+  <div class="course-ptsmap"><div class="course-ptsbox"><div class="course-pts">${pts.map(([k,v])=>`<div><small>${k} 대여소</small><b>${v}</b></div>`).join('')}</div><div class="actions"><a class="btn" href="#stations"${stationById.has(courseStarts[idx])?` data-open-station="${courseStarts[idx]}"`:''}>출발할 대여소 찾기</a>${c.map?`<a class="btn ghost" href="${c.map}" target="_blank" rel="noopener noreferrer">네이버 지도에서 보기</a>`:''}</div></div>${c.n?`<figure class="course-map"><img src="img/course-map/${String(c.n).padStart(2,'0')}.webp" alt="서울 지도에서 ${c.n}코스 위치" loading="lazy"><figcaption>${c.n}코스 위치 (서울시설공단 안내 지도 확대)</figcaption></figure>`:''}</div>
   <p class="note" style="margin-top:22px">${SRC_NOTE}</p>
   <div class="pn">${p?`<a href="#course/${idx-1}">← ${p.t}</a>`:'<span></span>'}${n?`<a class="r" href="#course/${idx+1}">${n.t} →</a>`:''}</div></article></section>`;
 }
 /* 홈의 코스 목록(가로 스크롤): 앞쪽 8개 코스 */
-/* 홈의 코스 목록: 큰 카드 1 + 작은 카드 2를 한 장(페이지)으로, 9개 코스를 3장에 나눠 가로로 스와이프합니다. */
+/* 홈의 코스 목록: 큰 카드 1 + 작은 카드 2를 한 장(페이지)으로, 무작위 9개 코스를 3장에 나눠 가로로 스와이프합니다. */
 (function(){
   const rail=document.querySelector('#rail');
   const rc=(c,i,big)=>`<a class="rc ${big?'big':'sm'}" href="#course/${i}" draggable="false"><img src="${c.imgs[0]}" alt="${c.t} 코스 사진" loading="lazy" draggable="false"><div class="rc-t"><span class="kicker">${c.area} · ${c.dist} · ${c.time}</span><h3>${c.t}</h3>${big?`<p>${c.lede}</p>`:''}</div></a>`;
-  const list=courses.slice(0,9);
+  // 전체 코스에서 무작위로 9개를 뽑아 3개씩 한 장으로 묶습니다. 페이지를 열 때마다 구성이 바뀝니다.
+  const pick=[...courses.keys()];
+  for(let i=pick.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]]}
   rail.classList.add('rail-irr');
-  rail.innerHTML=[0,1,2].map(k=>{const [a,b,c]=list.slice(k*3,k*3+3).map((x,j)=>[x,k*3+j]);
-    return `<div class="rp${k%2?' alt':''}">${rc(a[0],a[1],true)}${rc(b[0],b[1])}${rc(c[0],c[1])}</div>`}).join('');
+  rail.innerHTML=[0,1,2].map(k=>{const [a,b,c]=pick.slice(k*3,k*3+3);
+    return `<div class="rp${k%2?' alt':''}">${rc(courses[a],a,true)}${rc(courses[b],b)}${rc(courses[c],c)}</div>`}).join('');
   const pages=[...rail.querySelectorAll('.rp')],reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const cur=()=>Math.round(rail.scrollLeft/(pages[1].offsetLeft-pages[0].offsetLeft));
   const go=i=>rail.scrollTo({left:pages[(i+pages.length)%pages.length].offsetLeft-pages[0].offsetLeft,behavior:reduce.matches?'auto':'smooth'});
@@ -282,7 +281,9 @@ function render(){
     page.innerHTML=`<section><small>SEOUL BIKE　/　0${n}</small><h2>${pages[k]}</h2>${body}</section>`;
     if(k==='pass'){ // 홈의 추천 영역을 그대로 복사해 사용
       const box=document.querySelector('#pass-rec');
-      box.appendChild(document.querySelector('#rec .rec-wrap').cloneNode(true));
+      const copy=document.querySelector('#rec .rec-wrap').cloneNode(true);
+      copy.classList.remove('rv','in');copy.querySelectorAll('.rv').forEach(el=>el.classList.remove('rv','in')); // 홈의 스크롤 모션 클래스(투명)가 복사돼 비어 보이던 문제
+      box.appendChild(copy);
       bindRec(box);
     }
   }
@@ -322,7 +323,6 @@ function drawRec(root){
   const same=isDay?'':`<p>같은 ${hour}시간 일일권(${won(passPrice.day[hour-1])})과 비교하면 ${t.pass}일 중 ${+(passPrice[t.pass][hour-1]/passPrice.day[hour-1]).toFixed(1)}일 넘게 탈 때 정기권이 더 저렴해요.</p>`;
   const warn=isDay?'':'<p class="rec-warn">정기권에는 3시간권이 없어요. 3시간을 이어 타려면 일일권을 선택하세요.</p>';
   const price=won(passPrice[t.pass][hour-1]);
-  const wasOpen=!!root.querySelector('.rec-routes[open]'); // 경로를 펼쳐 둔 상태 유지
   const pay=root.id==='pass-rec'?`<div class="pay-btns"><button type="button" class="btn yellow" data-pay="buy">${price} 결제하기</button><button type="button" class="btn pay-gift" data-pay="gift">이용권 선물하기</button></div><p class="pay-note">시안 화면이며 실제 결제되지 않습니다.</p>`:'';
   const goBtn=root.id==='pass-rec'?'':`<div class="pay-btns"><button type="button" class="btn go-pay">이 이용권 결제하러 가기 →</button></div>`;
   if(root.id!=='pass-rec'){ // 홈: 핵심만 보여 주고 자세한 내용은 이용권·코스 페이지에서 확인
@@ -332,10 +332,11 @@ function drawRec(root){
     return;
   }
   root.querySelector('.rec-result').innerHTML=`<span class="kicker">추천 이용권</span><h3>${name}</h3><b class="rec-price">${price}</b>${pay}
-    <p>${t.why}</p>${same}<p>${isDay?'첫 대여부터 24시간':`${t.pass}일`} 동안, 매번 ${hour}시간 이내에 반납하면 다시 빌릴 수 있어요. 초과하면 5분당 200원이 추가됩니다.</p>${warn}${goBtn}
-    <details class="rec-routes"${wasOpen?' open':''}><summary>${hour}시간 안에 달리기 좋은 경로 (예시)</summary>
-    ${ids.slice(0,2).map(i=>{const c=courses[i];return `<a class="rec-route" href="#course/${i}"><b>${c.t} →</b><span>${c.tag}</span><span>${c.dist} · ${c.time} · ${c.area}</span></a>`}).join('')}
-    <a class="btn yellow" href="#stations">출발 대여소 찾기</a></details>`;
+    <p>${t.why}</p>${same}<p>${isDay?'첫 대여부터 24시간':`${t.pass}일`} 동안, 매번 ${hour}시간 이내에 반납하면 다시 빌릴 수 있어요. 초과하면 5분당 200원이 추가됩니다.</p>${warn}${goBtn}`;
+  // 추천 경로는 오른쪽 카드 밖, 추천 영역 아래에 카드로 보여 줍니다.
+  let sec=root.querySelector('.rec-routes-sec');
+  if(!sec){sec=document.createElement('div');sec.className='rec-routes-sec';root.appendChild(sec)}
+  sec.innerHTML=`<h3 class="pass-title">${hour}시간 안에 달리기 좋은 경로 <small>(예시)</small></h3><div class="rr-grid">${ids.slice(0,3).map(i=>courseCard(courses[i],i)).join('')}</div><a class="btn" href="#stations">출발 대여소 찾기</a>`;
   root.querySelectorAll('[data-pay]').forEach(b=>{b.onclick=()=>openPay(b.dataset.pay,name,price)});
 }
 
@@ -350,6 +351,7 @@ function openPay(mode,name,price){
     <h3 id="pay-title">${gift?'이용권 선물하기':'이용권 결제'}</h3>
     <p class="pay-item"><span>${name}</span><b>${price}</b></p>
     ${gift?`<label class="pay-field">받는 사람<input type="text" name="to" maxlength="20" placeholder="예) 따릉이 친구" autocomplete="off" required></label>
+    <label class="pay-field">받는 사람 전화번호<input type="tel" name="phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" pattern="01[0-9]-[0-9]{3,4}-[0-9]{4}" title="휴대폰 번호를 010-0000-0000 형식으로 입력해 주세요." autocomplete="off" required></label>
     <label class="pay-field">메시지<input type="text" name="msg" maxlength="40" placeholder="예) 이번 주말에 같이 타자!" autocomplete="off"></label>`:''}
     <fieldset><legend>결제 수단</legend>
       ${['신용·체크카드','간편결제','휴대폰 결제'].map((m,i)=>`<label class="rec-chip"><input type="radio" name="method" value="${m}"${i?'':' checked'}><span><b>${m}</b></span></label>`).join('')}
@@ -360,6 +362,11 @@ function openPay(mode,name,price){
   document.body.appendChild(d);
   d.addEventListener('close',()=>d.remove());
   d.querySelector('.pay-cancel').onclick=()=>d.close();
+  const ph=d.querySelector('[name=phone]');
+  if(ph)ph.addEventListener('input',()=>{ // 숫자만 남기고 010-1234-5678 형태로 자동 하이픈
+    const n=ph.value.replace(/\D/g,'').slice(0,11);
+    ph.value=n.length>7?`${n.slice(0,3)}-${n.slice(3,n.length-4)}-${n.slice(-4)}`:n.length>3?`${n.slice(0,3)}-${n.slice(3)}`:n;
+  });
   d.querySelector('form').onsubmit=e=>{
     e.preventDefault();
     const to=gift?e.target.elements.to.value.trim():'';
@@ -439,3 +446,41 @@ onhashchange=render;render();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause()}
   else v.play&&v.play().catch(()=>{}); // 자동 재생이 막힌 환경에서는 포스터가 그대로 보입니다.
 })();
+
+/* 홈 스크롤 모션: 화면에 들어오는 요소가 시간차를 두고 아래에서 위로 올라오며 나타납니다. */
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!('IntersectionObserver' in window))return;
+  const targets=document.querySelectorAll([
+    '#view-home section .sec-h','#view-home .near-search','#view-home .near-wrap',
+    '#view-home .rec-form','#view-home .rec-result','#view-home .row','#view-home .rail-nav','#view-home .rail',
+    '#view-home .hs-head','#view-home .hs-view','#view-home .hs-more',
+    '#view-home .faq-wrap .side','#view-home .faq-wrap details','#view-home .cta .l','#view-home .cta .r'
+  ].join(','));
+  const io=new IntersectionObserver(es=>{
+    const vis=es.filter(e=>e.isIntersecting).map(e=>e.target)
+      .sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+    vis.forEach((el,i)=>{ // 같은 순간에 보이는 요소끼리 0.12초씩 차이를 둡니다.
+      el.style.setProperty('--d',Math.min(i,5)*.12+'s');
+      el.classList.add('in');
+      io.unobserve(el);
+      setTimeout(()=>el.style.removeProperty('--d'),1600); // 이후 호버 등 전환에 지연이 남지 않게
+    });
+  },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+  targets.forEach(el=>{el.classList.add('rv');io.observe(el)});
+})();
+
+/* GNB: 아래로 스크롤하면 높이를 낮춥니다. 맨 위 근처로 돌아오면 원래대로 (경계에서 깜빡이지 않게 값에 여유를 둠). */
+(function(){
+  const h=document.querySelector('header');
+  if(!h)return;
+  const upd=()=>{const y=scrollY;if(y>60)h.classList.add('slim');else if(y<20)h.classList.remove('slim')};
+  addEventListener('scroll',upd,{passive:true});upd();
+})();
+
+
+/* 코스 상세의 "출발할 대여소 찾기": 출발 대여소가 선택된 상태로 대여소 지도를 엽니다. */
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-open-station]');
+  if(a&&stationById.has(+a.dataset.openStation))openStationId=+a.dataset.openStation;
+});
