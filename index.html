@@ -31,14 +31,14 @@
     <!-- 홈 화면 (#home) : 고정 HTML -->
     <div id="view-home">
       <div class="mint">
-        <picture>
-          <source media="(max-width:850px)" srcset="img/bike02.jpg">
-          <img class="hero-img" src="img/bike_01.jpg" alt="파란 하늘 아래에서 따릉이를 타는 시민" fetchpriority="high">
+        <picture class="hero-pic">
+          <source media="(max-width:850px)" srcset="img/bike_04.jpg">
+          <img class="hero-img" src="img/bike_03.jpg" alt="파란 하늘 아래에서 따릉이를 타는 시민" fetchpriority="high">
         </picture>
         <div class="hero">
           <div class="hero-text">
             <span class="badge"><i></i>서울 시민의 공공자전거 · 리뉴얼 시안</span>
-            <h1>서울을 달리는<br>가장 쉬운 방법,<br><span class="green">따릉이</span></h1>
+            <h1><span class="ln">서울을 달리는</span><span class="ln">가장 쉬운 방법,</span><span class="ln"><span class="green">따릉이</span></span></h1>
             <p>가까운 대여소부터 반납까지 한눈에 확인하세요.</p>
             <div class="actions">
               <a class="btn" href="#stations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22Q-3 7 12 2Q27 7 12 22ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"></path></svg>대여소 찾기</a>
@@ -232,24 +232,20 @@
         </section>
       </div>
       <!-- 브랜드 스토리 (가로 스크롤 요약): 전체 이야기는 #brand 페이지에 있습니다. 내용 출처: 따릉이_브랜드_조사보고서.md -->
-      <section class="hstory" aria-labelledby="hs-title">
+      <section class="hstory gap-top" aria-labelledby="hs-title">
         <div class="hs-head">
           <div>
             <span class="kicker">BRAND STORY</span>
             <h2 id="hs-title">따릉이는 어떻게 서울의 일상이 되었을까요?</h2>
           </div>
-          <div class="hs-ctl">
-            <button type="button" class="hs-btn" data-dir="-1" aria-label="이전 이야기">←</button>
-            <button type="button" class="hs-btn" data-dir="1" aria-label="다음 이야기">→</button>
-          </div>
         </div>
-        <ul class="hs-track" tabindex="0" aria-label="브랜드 스토리 카드, 좌우로 스크롤">
-          <li class="hs-card tone-a"><small>NAME</small><b class="hs-num">1,186건</b><h3>‘따르릉’에서 온 이름</h3><p>시민 공모 1,186건 가운데 선호도 조사를 거쳐 ‘따릉이’로 정해졌어요.</p></li>
-          <li class="hs-card tone-c"><small>EVERYDAY</small><b class="hs-num">약 44%</b><h3>출근길부터 주말까지</h3><p>평일 출퇴근 시간대 이용이 약 44%. 하루의 이동 사이에 자리 잡았어요.</p></li>
-          <li class="hs-card tone-b"><small>FOR EVERYONE</small><b class="hs-num">새싹따릉이</b><h3>더 다양한 사람이 탈 수 있게</h3><p>QR 방식을 개선하고 크기와 무게를 줄인 소형 자전거를 도입했어요.</p></li>
-          <li class="hs-card tone-a"><small>REUSE</small><b class="hs-num">7종</b><h3>고치고, 다시 쓰고</h3><p>부품 재활용 대상을 7종으로 넓혀 오래 달리도록 관리해요.</p></li>
-          <li class="hs-card tone-c"><small>10 YEARS</small><b class="hs-num">약 2억 5천만 건</b><h3>도입 10년의 이용</h3><p>2015년 정식 운영 이후 누적 이용 건수예요. (2025년 10주년 발표 기준)</p></li>
-        </ul>
+        <div class="hs-view"><ul class="hs-track" aria-label="브랜드 스토리 카드">
+          <li class="hs-card g1"><small>NAME</small><b class="hs-num">1,186건</b><h3>‘따르릉’에서 온 이름</h3><p>시민 공모 1,186건 가운데 선호도 조사를 거쳐 ‘따릉이’로 정해졌어요.</p></li>
+          <li class="hs-card g2"><small>EVERYDAY</small><b class="hs-num">약 44%</b><h3>출근길부터 주말까지</h3><p>평일 출퇴근 시간대 이용이 약 44%. 하루의 이동 사이에 자리 잡았어요.</p></li>
+          <li class="hs-card g3"><small>FOR EVERYONE</small><b class="hs-num">새싹따릉이</b><h3>더 다양한 사람이 탈 수 있게</h3><p>QR 방식을 개선하고 크기와 무게를 줄인 소형 자전거를 도입했어요.</p></li>
+          <li class="hs-card g4"><small>REUSE</small><b class="hs-num">7종</b><h3>고치고, 다시 쓰고</h3><p>부품 재활용 대상을 7종으로 넓혀 오래 달리도록 관리해요.</p></li>
+          <li class="hs-card g5"><small>10 YEARS</small><b class="hs-num">약 2억 5천만 건</b><h3>도입 10년의 이용</h3><p>2015년 정식 운영 이후 누적 이용 건수예요. (2025년 10주년 발표 기준)</p></li>
+        </ul></div>
         <p class="hs-more"><a href="#brand">브랜드 스토리 전체 보기 →</a> <span>출처: 서울시 보도자료 등 공개 자료 · 수치는 발표 시점 기준</span></p>
       </section>
       <section class="gap-top">

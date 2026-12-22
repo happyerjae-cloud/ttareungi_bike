@@ -76,7 +76,7 @@ function courseHtml(v){
   }
   const c=courses[idx],p=courses[idx-1],n=courses[idx+1];
   const pts=[['출발',c.start],...(c.mid?[['경유',c.mid]]:[]),['도착',c.end]];
-  return `<section><article class="post" style="background:none;padding:0;margin:0 auto"><a class="crumb" href="#course">← 라이딩 코스 목록</a><span class="kicker" style="display:block">COURSE ${String(idx+1).padStart(2,'0')} · ${c.area}</span><h2>${c.t}</h2><p class="lede">${c.lede}</p>${artImg(c,idx)}
+  return `<section><article class="post course-post" style="background:none;padding:0;margin:0 auto"><a class="crumb" href="#course">← 라이딩 코스 목록</a><span class="kicker" style="display:block">COURSE ${String(idx+1).padStart(2,'0')} · ${c.area}</span><h2>${c.t}</h2><p class="lede">${c.lede}</p>${artImg(c,idx)}
   <div class="facts"><div><small>거리</small><b>${c.dist}</b></div><div><small>예상 소요 시간</small><b>${c.time}</b></div><div><small>지역</small><b>${c.area}</b></div><div><small>대여소</small><b>${pts.length}곳</b></div></div>
   ${c.text.split('\n').map(t=>`<p>${t}</p>`).join('')}
   ${c.imgs.length>1?`<div class="course-gallery">${c.imgs.slice(1).map((u,k)=>`<img src="${u}" alt="${c.t} 코스 사진 ${k+2}" loading="lazy">`).join('')}</div>`:''}
@@ -87,7 +87,44 @@ function courseHtml(v){
   <div class="pn">${p?`<a href="#course/${idx-1}">← ${p.t}</a>`:'<span></span>'}${n?`<a class="r" href="#course/${idx+1}">${n.t} →</a>`:''}</div></article></section>`;
 }
 /* 홈의 코스 목록(가로 스크롤): 앞쪽 8개 코스 */
-document.querySelector('#rail').innerHTML=courses.slice(0,8).map(courseCard).join('');
+/* 홈의 코스 목록: 큰 카드 1 + 작은 카드 2를 한 장(페이지)으로, 9개 코스를 3장에 나눠 가로로 스와이프합니다. */
+(function(){
+  const rail=document.querySelector('#rail');
+  const rc=(c,i,big)=>`<a class="rc ${big?'big':'sm'}" href="#course/${i}" draggable="false"><img src="${c.imgs[0]}" alt="${c.t} 코스 사진" loading="lazy" draggable="false"><div class="rc-t"><span class="kicker">${c.area} · ${c.dist} · ${c.time}</span><h3>${c.t}</h3>${big?`<p>${c.lede}</p>`:''}</div></a>`;
+  const list=courses.slice(0,9);
+  rail.classList.add('rail-irr');
+  rail.innerHTML=[0,1,2].map(k=>{const [a,b,c]=list.slice(k*3,k*3+3).map((x,j)=>[x,k*3+j]);
+    return `<div class="rp${k%2?' alt':''}">${rc(a[0],a[1],true)}${rc(b[0],b[1])}${rc(c[0],c[1])}</div>`}).join('');
+  const pages=[...rail.querySelectorAll('.rp')],reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const cur=()=>Math.round(rail.scrollLeft/(pages[1].offsetLeft-pages[0].offsetLeft));
+  const go=i=>rail.scrollTo({left:pages[(i+pages.length)%pages.length].offsetLeft-pages[0].offsetLeft,behavior:reduce.matches?'auto':'smooth'});
+  /* 마우스 드래그: 놓으면 가장 가까운 장으로 맞춤. 드래그했다면 링크 이동은 막습니다. */
+  let down=false,sx=0,sl=0,moved=false;
+  rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=rail.scrollLeft;rail.classList.add('drag')});
+  addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;rail.scrollLeft=sl-dx});
+  addEventListener('pointerup',()=>{if(!down)return;down=false;rail.classList.remove('drag');
+    const w=pages[1].offsetLeft-pages[0].offsetLeft,dx=rail.scrollLeft-sl;
+    const base=Math.round(sl/w),i=Math.abs(dx)>w*.15?base+(dx>0?1:-1):base;
+    rail.scrollTo({left:Math.min(pages.length-1,Math.max(0,i))*w,behavior:'smooth'})});
+  rail.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}},true);
+  /* 자동 스와이프: 마우스를 올리거나 잡고 있을 때, 화면 밖일 때, 동작 줄이기 설정에서는 멈춥니다. */
+  let hover=false,visible=false;
+  rail.addEventListener('mouseenter',()=>hover=true);rail.addEventListener('mouseleave',()=>hover=false);
+  rail.addEventListener('focusin',()=>hover=true);rail.addEventListener('focusout',()=>hover=false);
+  rail.addEventListener('touchstart',()=>hover=true,{passive:true});rail.addEventListener('touchend',()=>setTimeout(()=>hover=false,2500));
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>visible=es[0].isIntersecting).observe(rail);else visible=true;
+  setInterval(()=>{if(down||hover||!visible||document.hidden||reduce.matches||rail.offsetParent===null)return;go(cur()+1)},4500);
+  window.railGo=go;window.railCur=cur;
+})();
+
+/* 이용 방법 페이지 보강: 따릉이 공식 「대여 방법」 안내(bikeseoul.com)를 정리한 내용 */
+const rentFlow=['따릉이 앱을 실행하고 이용권을 결제합니다.','‘대여하기’를 누르고 단말기의 QR 코드를 스캔합니다.','잠금장치가 열리면 자전거를 거치대에서 분리해 이용합니다.'];
+const safeTips=[['잠긴 채로 끌고 가지 마세요','잠겨 있는 자전거를 끌고 가면 경보음이 울려요.'],['출발 전에 점검하세요','타이어, 브레이크, 체인을 확인하고 안전하게 운전하세요.'],['이것만은 꼭 지켜 주세요','음주 운전, 주행 중 휴대전화 사용, 이어폰 사용은 금지예요.']];
+const guideExtra=i=>{
+  const flow=i===2?`<div class="g-flow"><h3>QR 단말기형 따릉이 대여 방법</h3><p class="g-lead">2020년부터 도입된 따릉이는 단말기가 뒷바퀴 위쪽에 있어요. 아래 세 단계로 빌릴 수 있어요.</p><ol>${rentFlow.map(t=>`<li>${t}</li>`).join('')}</ol>
+    <div class="g-video"><iframe src="https://www.youtube-nocookie.com/embed/2i2FpMWQBnU" title="QR단말기형 따릉이 대여 방법 안내 영상" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`:'';
+  return flow+`<div class="g-safe"><h3>이용할 때 알아 두세요</h3><ul>${safeTips.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p class="g-src">출처: 서울자전거 따릉이 ‘대여 방법’ 안내(bikeseoul.com). 정리·표현은 이 시안에 맞게 다듬었어요.</p></div>`;
+};
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
 
 /* 브랜드 스토리: 홈과 #brand 에서 같은 장면을 사용합니다. */
@@ -117,13 +154,12 @@ function initStory(root){
   rangeIO=new IntersectionObserver(es=>es.forEach(e=>root.classList.toggle('in',e.isIntersecting)),{rootMargin:'-50% 0px -50% 0px'});
   rangeIO.observe(root);
 }
-/* 홈 브랜드 스토리: 가로 스크롤 카드, 버튼으로 한 장씩 이동 */
-document.addEventListener('click',e=>{
-  const b=e.target.closest('.hs-btn');
-  if(!b)return;
-  const t=document.querySelector('.hs-track'),c=t.querySelector('.hs-card');
-  t.scrollBy({left:+b.dataset.dir*(c.offsetWidth+16),behavior:behavior()});
-});
+/* 홈 브랜드 스토리: 카드를 한 번 복제해 끊김 없이 흐르는 자동 롤링 (CSS 애니메이션) */
+(function(){
+  const t=document.querySelector('.hs-track');
+  if(!t)return;
+  [...t.children].forEach(li=>{const c=li.cloneNode(true);c.setAttribute('aria-hidden','true');t.appendChild(c)});
+})();
 
 /* 휠·키보드 한 번에 한 장면씩 이동. 동작 줄이기 설정에서는 기본 스크롤을 그대로 둡니다. */
 let pageLock=false,lockStart=0,lockTimer=0;
@@ -228,7 +264,7 @@ function render(){
     page.innerHTML=courseHtml(v);
   }else{
     const body={
-      guide:`<p>궁금한 단계를 선택하면 자세한 안내가 열려요.</p><div class="grid">${cardsHtml(i)}</div><article id="detail"><h3>0${i+1}　${steps[i][0]}</h3><p>${steps[i][2]}</p></article><a class="btn" href="#${i===3?'help':'guide/'+(i+1)}">${i===3?'자주 묻는 질문':'다음 단계 →'}</a>`,
+      guide:`<p>궁금한 단계를 선택하면 자세한 안내가 열려요.</p><div class="grid">${cardsHtml(i)}</div><article id="detail"><h3>0${i+1}　${steps[i][0]}</h3><p>${steps[i][2]}</p></article>${guideExtra(i)}<a class="btn" href="#${i===3?'help':'guide/'+(i+1)}">${i===3?'자주 묻는 질문':'다음 단계 →'}</a>`,
       pass:`<h3 class="pass-title">나에게 맞는 이용권 찾기</h3><p>어떻게 타는지 고르면 어울리는 이용권과 라이딩 경로를 안내해 드려요.</p>
       <div class="rec" id="pass-rec"></div>
       <h3 class="pass-title pass-detail">자세한 이용권 안내</h3>
@@ -357,7 +393,7 @@ function bindRec(root){
 }
 bindRec(document.querySelector('#rec'));
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rail]');if(b){const r=document.querySelector('#rail');r.scrollBy({left:+b.dataset.rail*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rail]');if(b){railGo(railCur()+ +b.dataset.rail)}});
 onhashchange=render;render();
 
 
@@ -383,4 +419,14 @@ onhashchange=render;render();
   addEventListener('scroll',update,{passive:true});
   addEventListener('resize',update);
   update();
+})();
+
+
+/* 히어로 패럴랙스: 스크롤하면 사진이 글씨보다 조금 늦게 따라 올라옵니다. (확대 여백 안에서만 이동) */
+(function(){
+  const pic=document.querySelector('.hero-pic');
+  if(!pic||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let tick=false;
+  const update=()=>{tick=false;if(viewHome.hidden)return;const y=window.scrollY;if(y>1200)return;pic.style.transform=`translate3d(0,${Math.min(20,y*.07).toFixed(1)}px,0)`};
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true});
 })();
