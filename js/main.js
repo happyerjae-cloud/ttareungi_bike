@@ -33,10 +33,10 @@ function signIn(id){
 menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'));
 
 const shapes=[
-'<rect x="44" y="6" width="66" height="106" rx="13" fill="white"/><path d="M70 16h14M71 102h12"/><g transform="rotate(-13 100 64)"><rect x="58" y="39" width="92" height="54" rx="8" fill="#ffd65a"/><path d="M124 40v53" stroke-dasharray="4 6"/><path d="m76 65 10 10 19-20"/></g>',
-'<path d="M14 41 62 23l47 17 38-16v66l-38 16-47-17-48 17Z" fill="white"/><path d="M62 24v65m47-48v64M18 74l44-18 46 20 36-18" stroke="#79c9f5"/><path d="M86 83Q28 15 86 8q58 7 0 75Z" fill="#237751"/><circle cx="86" cy="35" r="11" fill="white"/>',
-'<rect x="44" y="5" width="72" height="110" rx="12" fill="white"/><path d="M71 15h18M76 106h8"/><path d="M58 31h15v15H58zM88 31h15v15H88zM58 68h15v15H58zM88 69h6v13h10M103 66v5"/><path d="M28 57h105" stroke="#237751" stroke-width="6"/>',
-'<path d="M48 59V37a31 31 0 0 1 62 0v22" stroke-width="12"/><rect x="34" y="44" width="90" height="65" rx="14" fill="#237751"/><path d="m58 75 14 14 27-30" stroke="white" stroke-width="8"/><path d="M130 28l9-10m-4 22 15-2" stroke="#eaac00"/>'];
+'<rect x="44" y="6" width="66" height="106" rx="13" fill="white"></rect><path d="M70 16h14M71 102h12"></path><g transform="rotate(-13 100 64)"><rect x="58" y="39" width="92" height="54" rx="8" fill="#ffd65a"></rect><path d="M124 40v53" stroke-dasharray="4 6"></path><path d="m76 65 10 10 19-20"></path></g>',
+'<path d="M14 41 62 23l47 17 38-16v66l-38 16-47-17-48 17Z" fill="white"></path><path d="M62 24v65m47-48v64M18 74l44-18 46 20 36-18" stroke="#79c9f5"></path><path d="M86 83Q28 15 86 8q58 7 0 75Z" fill="#237751"></path><circle cx="86" cy="35" r="11" fill="white"></circle>',
+'<rect x="44" y="5" width="72" height="110" rx="12" fill="white"></rect><path d="M71 15h18M76 106h8"></path><path d="M58 31h15v15H58zM88 31h15v15H88zM58 68h15v15H58zM88 69h6v13h10M103 66v5"></path><path d="M28 57h105" stroke="#237751" stroke-width="6"></path>',
+'<path d="M48 59V37a31 31 0 0 1 62 0v22" stroke-width="12"></path><rect x="34" y="44" width="90" height="65" rx="14" fill="#237751"></rect><path d="m58 75 14 14 27-30" stroke="white" stroke-width="8"></path><path d="M130 28l9-10m-4 22 15-2" stroke="#eaac00"></path>'];
 const steps=[
 ['이용권 준비','따릉이 앱에서 이용할 시간에 맞춰 이용권을 구매하세요.','가끔 탄다면 일일권, 자주 탄다면 정기권을 살펴보세요. 기본시간은 한 번 빌릴 때마다 적용됩니다.'],
 ['대여소 찾기','앱 지도에서 가까운 대여소와 대여 가능한 자전거 수를 확인하세요.','출발지와 목적지 주변의 대여소를 모두 찾아두세요. 이동하는 동안 수량이 바뀔 수 있어요.'],
@@ -120,18 +120,16 @@ function courseHtml(v){
 const guideData=[
  {title:'이용하기 전에 이용권을 준비해 주세요',intro:'따릉이 앱에서 이용권을 구매한 뒤 자전거를 대여할 수 있어요.',
   list:[['앱 실행','따릉이 앱을 실행해 주세요.','자전거 대여에 사용할 따릉이 앱을 열어 주세요.'],['이용권 선택','이용권을 선택해 주세요.','이용 계획에 맞는 이용권을 선택해 주세요. 이용권 종류와 요금은 ‘이용권 안내’에서 확인할 수 있어요.'],['결제 완료','결제를 완료해 주세요.','이용권 구매를 마쳤다면 대여할 자전거를 찾아보세요.']],
-  box:{kind:'info',b:'실제 이용권 구매는 공식 따릉이 앱에서 진행해 주세요.',t:'이 사이트는 개인 포트폴리오용 리뉴얼 시안입니다.'},
   acts:[['이용권 안내 보기','#pass'],['다음: 대여소 찾기','#guide/1']]},
  {title:'가까운 대여소와 자전거를 확인해 주세요',intro:'따릉이 앱 지도에서 주변 대여소와 대여 가능한 자전거 수를 확인해 주세요.',
   list:[['지도 확인','앱에서 대여소 지도를 확인해 주세요.','출발할 장소 주변의 대여소를 찾아보세요.'],['수량 확인','대여 가능한 자전거 수를 확인해 주세요.','이용할 자전거가 있는 대여소를 선택해 주세요.'],['대여소 이동','대여소로 이동해 주세요.','도착한 뒤 대여할 자전거를 고르고, 다음 단계의 QR 대여를 진행해 주세요.']],
   box:{kind:'info',b:'도착할 곳의 대여소도 미리 확인해 주세요.',t:'반납할 위치를 알아두면 이동 계획을 세우기 편해요.'},
-  note:'이 사이트의 대여소 정보는 예시입니다. 실제 대여 가능 수량은 공식 따릉이 앱에서 확인해 주세요.',
   acts:[['대여소 찾기','#stations'],['다음: QR로 대여','#guide/2']]},
  {title:'QR코드를 스캔하고 잠금 해제를 확인해 주세요',intro:'QR형 따릉이의 단말기는 뒷바퀴 위쪽에 있어요. 앱에서 QR코드를 스캔해 대여해 주세요.',
   list:[['대여하기','앱에서 ‘대여하기’를 눌러 주세요.','이용권을 준비한 뒤 대여를 시작해 주세요.'],['QR 스캔','자전거 단말기의 QR코드를 스캔해 주세요.','뒷바퀴 위쪽에 있는 QR코드를 휴대폰으로 비춰 주세요.'],['잠금 해제','잠금장치가 열렸는지 확인해 주세요.','잠금이 풀린 뒤 자전거를 거치대에서 꺼내 주세요.'],['출발 전 점검','자전거 상태를 확인하고 출발해 주세요.','타이어, 브레이크, 체인에 이상이 없는지 확인해 주세요.']],
   box:{kind:'warn',b:'잠금이 풀리기 전에 자전거를 끌지 마세요.',t:'잠긴 자전거를 끌고 가면 경보음이 울려요.'},
   note:'음주 운전, 주행 중 휴대전화 사용, 이어폰 사용은 금지예요.',
-  acts:[['다음: 반납하기','#guide/3']],lock:true},
+  acts:[['다음: 반납하기','#guide/3']]},
  {title:'대여소에 반납하고 완료 알림까지 확인해 주세요',intro:'자전거를 세우는 것만으로는 반납이 끝나지 않아요. 잠금장치를 잠근 뒤 반납 완료 알림까지 확인해 주세요.',
   list:[['대여소 이동','따릉이 대여소로 이동해 주세요.','안내간판이 있는 대여소에 자전거를 반납해 주세요.'],['거치대에 세우기','자전거를 거치대에 세워 주세요.','자전거를 거치대에 올려놓고 안정적으로 세워 주세요.'],['잠금장치 잠그기','뒷바퀴 잠금장치를 내려 주세요.','잠금장치를 아래로 당겨 잠가 주세요.'],['알림 확인','반납 안내 음성과 알림을 확인해 주세요.','반납되었다는 안내 음성을 듣고, 휴대폰으로 전송되는 반납 완료 알림까지 확인해 주세요.']],
   box:{kind:'ok',b:'반납 완료 알림까지 확인해야 안심할 수 있어요.',t:'반납이 완료된 것을 확인한 후 자리를 떠나 주세요.'},
@@ -141,18 +139,50 @@ const guideData=[
 const lockInfo={title:'이용 중 잠깐 멈출 때는 임시잠금',intro:'이용 중 잠시 자전거를 세워둘 때는 대여소 밖에서도 임시잠금을 사용할 수 있어요.',
   list:[['잠그기','잠금장치를 잠가 주세요.','자전거의 잠금장치를 아래로 당겨 주세요.'],['상태 확인','앱에서 임시잠금 상태를 확인해 주세요.','따릉이 앱에 임시잠금 메시지가 표시되는지 확인해 주세요.'],['해제','다시 출발할 때 앱에서 해제해 주세요.','앱의 ‘임시잠금 해제’ 버튼을 눌러 주세요.']],
   b:'임시잠금은 반납 완료가 아니에요.',t:'이용을 마치려면 대여소에서 반납하고 완료 알림을 확인해 주세요.'};
-const gList=l=>`<ul class="g-do">${l.map(([a,b,t])=>`<li><em>${a}</em><div><b>${b}</b><span>${t}</span></div></li>`).join('')}</ul>`;
+const gList=l=>`<ol class="g-do">${l.map(([a,b,t],i)=>`<li><em aria-hidden="true">${i+1}</em><div><b>${b}</b><span>${t}</span></div></li>`).join('')}</ol>`;
+/* 이용 방법 일러스트: 선은 모두 무채색, 초록색(#237751)은 꼭 필요한 곳에만 씁니다. */
+const G='#237751',K='#2b2f2d',M='#8d9390';
+const bike=(t,sw=3)=>`<g transform="${t}" stroke="${K}" stroke-width="${sw}"><circle cx="25" cy="55" r="24"/><circle cx="115" cy="55" r="24"/><path d="M25 55 45 22h50l20 33M65 55 45 22M65 55l30-33M38 20h16M92 22v-10h14"/><rect x="98" y="0" width="24" height="14" rx="2"/></g>`;
+const ico={
+ ticket:`<g transform="rotate(-12 32 28)"><rect x="6" y="14" width="52" height="30" rx="6"/>${bike('translate(15 19) scale(.24)',6).replace(new RegExp(K,'g'),G)}</g>`,
+ cal:`<rect x="10" y="12" width="44" height="40" rx="6"/><path d="M10 24h44M20 6v12M44 6v12"/><path d="M20 33h2M31 33h2M42 33h2M20 43h2M31 43h2" stroke-width="4"/><path d="M42 43h2" stroke="${G}" stroke-width="4"/>`,
+ pin:`<path d="M32 54C16 36 12 28 12 21a20 20 0 0 1 40 0c0 7-4 15-20 33Z" fill="${G}" stroke="none"/>${bike('translate(19 13) scale(.19)',8).replace(new RegExp(K,'g'),'#fff')}`,
+ flag:`<path d="M20 8v44"/><path d="M20 10h30l-7 10 7 10H20Z" fill="${G}" stroke="none"/><ellipse cx="20" cy="52" rx="12" ry="3"/>`,
+ clock:`${bike('translate(2 22) scale(.34)',5)}<circle cx="46" cy="14" r="11" fill="#fff"/><path d="M46 8v6l4 3"/>`,
+ ret:`${bike('translate(0 24) scale(.27)',5)}<rect x="44" y="24" width="16" height="30" rx="3"/><circle cx="46" cy="12" r="10" fill="${G}" stroke="none"/><path d="m41 12 4 4 7-8" stroke="#fff" stroke-width="2.5"/>`};
+/* 3단계 아래: 이용 중 안전수칙 (자전거 QR 대여 안전 가이드 시안) */
+const sfIcon=k=>`<img src="${k}" alt="" width="72" height="72" loading="lazy">`;
+const safety={h:'이용 중 안전수칙',sub:'출발 전부터 잠시 멈출 때까지, 꼭 확인해 주세요.',
+ groups:[
+  {n:'01',t:'출발 전 확인',ic:'img/icon_step3_1.png',l:['브레이크가 정상적으로 작동하는지 확인하세요.','타이어 상태와 안장 높이를 확인하세요.','안전모를 착용하고 끈을 조절하세요.']},
+  {n:'02',t:'주행 중 주의',ic:'img/icon_step3_2.png',l:['휴대폰과 이어폰 사용을 피하고 전방을 살피세요.','신호를 지키고 주변 사람과 안전거리를 유지하세요.','급회전과 급제동을 피하고 천천히 주행하세요.','음주 후에는 자전거를 이용하지 마세요.',{t:'횡단보도에서는 자전거에서 내려 끌고 이동하세요.',red:1}]},
+  {n:'03',t:'잠시 멈출 때',ic:'img/icon_step3_3.png',l:['지도 확인과 통화는 안전한 곳에 멈춘 뒤 하세요.','보행자의 통행을 막지 않는 곳에 세우세요.','이상이 느껴지면 이용을 멈추고 고객센터에 문의하세요.']}],
+};
+const gSafety=()=>`<div class="g-extra sf"><h3>${safety.h}</h3><p class="sf-sub">${safety.sub}</p>
+  ${safety.groups.map(g=>`<div class="sf-card"><div class="sf-l">${sfIcon(g.ic)}<div><em>${g.n}</em><b>${g.t}</b></div></div>
+   <div class="sf-r"><ul>${g.l.map(x=>typeof x==='string'?`<li>${x}</li>`:`<li class="sf-red">${x.t}</li>`).join('')}</ul>${g.warn?`<p class="sf-warn">${g.warn}</p>`:''}</div></div>`).join('')}</div>`;
+const icoImg={ticket:'img/icon_step1_1.png',cal:'img/icon_step1_2.png'};
+const icoSvg=k=>(icoImg[k]||k.includes('/'))?`<img src="${icoImg[k]||k}" alt="" width="64" height="64" loading="lazy">`:`<svg viewBox="0 0 64 60" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg>`;
+const guideExtra=[
+ {h:'어떤 이용권을 고를까요?',cards:[['ticket','일일권','하루 이용할 때'],['cal','정기권','여러 날 이용할 때']],link:['종류와 요금 자세히 보기','#pass']},
+ {h:'지도에서 이것만 확인하세요',cards:[['img/icon_step2_1.png','대여 가능한 자전거','수량을 확인하고 출발하세요'],['img/icon_step2_2.png','반납할 대여소','목적지 주변도 미리 확인하세요']]},
+ {safety:true},
+ {h:'임시잠금과 반납은 달라요',cards:[['img/icon_step4_1.png','임시잠금','이용 중 잠시 멈춤','이용시간 계속'],['img/icon_step4_2.png','반납','대여소에서 이용 종료','완료 알림 확인',1]]}];
+const gExtra=(i)=>{const e=guideExtra[i];if(e.safety)return gSafety();
+  return `<div class="g-extra"><h3>${e.h}</h3><div class="g-cards">${e.cards.map(([k,t,s,tag,on])=>`<div class="g-card">${icoSvg(k)}<div><b>${t}</b><span>${s}</span>${tag?`<em${on?' class="on"':''}>${tag}</em>`:''}</div></div>`).join('')}</div>${e.link?`<a class="g-more" href="${e.link[1]}">${e.link[0]} →</a>`:''}</div>`};
+const sceneAlt=['이용권 선택 화면','지도에서 대여소와 대여 가능 수량 확인','자전거 뒷바퀴 QR코드를 휴대폰으로 스캔','잠금장치를 내린 뒤 휴대폰에서 반납 완료 확인'];
 const guideDetail=i=>{
   const d=guideData[i],st=steps[i];
-  const acts=d.acts.map(([t,h],k)=>`<a class="btn${k||d.acts.length<2?'':' ghost'}" href="${h}">${t}</a>`).join('');
-  return `<article id="detail" class="g-detail t${i}"><div class="g-head"><svg class="g-art" viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg>
-    <div><small>STEP 0${i+1} · ${st[0]}</small><h3>${d.title}</h3><p>${d.intro}</p></div></div>
+  const acts=d.acts.map(([t,h],k)=>{const nx=t.startsWith('다음');return `<a class="btn${k||d.acts.length<2?'':' ghost'}${nx?' next':''}" href="${h}">${t}${nx?' <span aria-hidden="true">→</span>':''}</a>`}).join('');
+  return `<article id="detail" class="g-detail t${i}"><div class="g-scene img"><img src="img/guide_step${i+1}.png" alt="${st[0]} 안내 그림: ${sceneAlt[i]}" width="1448" height="1086"${i?' loading="lazy"':''}></div>
+    <div class="g-body"><span class="g-pill">STEP 0${i+1}</span><h3>${d.title}</h3><p class="g-intro">${d.intro}</p>
     ${gList(d.list)}
-    <div class="g-box ${d.box.kind}"><b>${d.box.b}</b><span>${d.box.t}</span></div>
+    ${d.box?`<div class="g-box ${d.box.kind}"><b>${d.box.b}</b><span>${d.box.t}</span></div>`:''}
     ${d.note?`<p class="g-note">${d.note}</p>`:''}
     ${d.fold?`<details class="g-fold"><summary>${d.fold.q}</summary><p>${d.fold.a}</p></details>`:''}
-    <div class="actions g-acts">${acts}</div></article>
-  ${d.lock?`<div class="g-lock"><small>별도 안내</small><h3>${lockInfo.title}</h3><p>${lockInfo.intro}</p>${gList(lockInfo.list)}<div class="g-box info"><b>${lockInfo.b}</b><span>${lockInfo.t}</span></div></div>`:''}`;
+    <div class="actions g-acts">${acts}</div></div></article>
+  ${gExtra(i)}
+  ${d.lock?`<div class="g-lock"><small>별도 안내</small><h3>${lockInfo.title}</h3><p>${lockInfo.intro}</p>${gList(lockInfo.list)}<div class="g-box warn"><b>${lockInfo.b}</b><span>${lockInfo.t}</span></div></div>`:''}`;
 };
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
 
@@ -310,7 +340,7 @@ document.addEventListener('click',e=>{ // 이미 홈일 때 로고를 누르면 
   if(e.target.closest('a[href="#home"]')&&!viewHome.hidden)window.scrollTo({top:0,behavior:behavior()});
 });
 
-let lastK=null;
+let lastK=null,autoNext=false;
 function render(){
   const y0=scrollY;
   destroyStations();
@@ -368,7 +398,8 @@ function render(){
     if(lastK==='guide'){ // 단계만 바꿀 때: 스크롤 위치 유지, 상세 제목이 고정 영역에 가려지면 그 아래로 맞춤
       scrollTo({top:y0,behavior:'instant'});
       const d=document.getElementById('detail'),st=page.querySelector('.gd-steps');
-      if(d&&st&&d.getBoundingClientRect().top<header.offsetHeight+st.offsetHeight)d.scrollIntoView({behavior:'instant',block:'start'});
+      if(d&&st&&(autoNext||d.getBoundingClientRect().top<header.offsetHeight+st.offsetHeight))d.scrollIntoView({behavior:'instant',block:'start'});
+      autoNext=false;
     }else scrollTo(0,0); // 처음 진입: 제목과 전체 단계 메뉴가 보이는 맨 위
   }
   else if(k==='home'&&v==='rec')document.querySelector('#rec').scrollIntoView();
@@ -381,6 +412,47 @@ function render(){
   goPay=false;
   lastK=k;
 }
+/* 이용 방법: 단계 맨 아래에서 한 번 더 아래로 스크롤하면 다음 단계로 넘어갑니다. (1→2→3→4, 4단계는 마지막)
+   맨 아래에 멈춰 있는 동안 안내 문구가 나타나고, 그 뒤의 새 스크롤·스와이프·키 입력에만 반응합니다. */
+(function(){
+  const hint=document.createElement('div');
+  hint.className='gd-next-hint';hint.setAttribute('role','status');
+  document.body.appendChild(hint);
+  let armed=false,armTimer=0,acc=0,accTimer=0,ty=null,lockUntil=0;
+  const cur=()=>{const [k,v]=location.hash.slice(1).split('/');return k==='guide'?(+v||0):-1};
+  const canNext=()=>{const c=cur();return c>=0&&c<steps.length-1};
+  const atBottom=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-2;
+  const show=on=>{
+    if(on&&canNext())hint.innerHTML=`계속 아래로 스크롤하면 다음 단계 <b>${steps[cur()+1][0]}</b>로 넘어가요 <span aria-hidden="true">↓</span>`;
+    hint.classList.toggle('on',!!on&&canNext());
+  };
+  const advance=()=>{
+    if(!canNext()||!armed||Date.now()<lockUntil)return;
+    lockUntil=Date.now()+900;armed=false;acc=0;show(false);
+    autoNext=true;location.hash='#guide/'+(cur()+1);
+  };
+  const sync=()=>{
+    clearTimeout(armTimer);
+    if(canNext()&&atBottom()){show(true);armTimer=setTimeout(()=>armed=true,700)}
+    else{armed=false;acc=0;show(false)}
+  };
+  addEventListener('scroll',sync,{passive:true});
+  addEventListener('hashchange',()=>setTimeout(sync,50));
+  addEventListener('resize',sync);
+  addEventListener('wheel',e=>{
+    if(!armed||!canNext())return;
+    if(e.deltaY>0&&atBottom()){acc+=e.deltaY;clearTimeout(accTimer);accTimer=setTimeout(()=>acc=0,600);if(acc>=140)advance()}
+    else acc=0;
+  },{passive:true});
+  addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+  addEventListener('touchmove',e=>{if(ty!==null&&armed&&atBottom()&&ty-e.touches[0].clientY>80)advance()},{passive:true});
+  addEventListener('touchend',()=>ty=null);
+  addEventListener('keydown',e=>{
+    if(!armed||e.target.closest('input,textarea,select,[contenteditable]'))return;
+    if(['ArrowDown','PageDown','End',' '].includes(e.key)&&atBottom())advance();
+  });
+  sync();
+})();
 /* 홈: 이용 방식에 맞는 이용권·경로 추천 (요금은 2026.12.21 확인 기준, 경로는 시안용 예시) */
 const passPrice={day:[1000,2000,3000],7:[3000,4000],30:[5000,7000],365:[30000,40000]};
 const useTypes={

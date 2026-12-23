@@ -8,6 +8,42 @@ const LIST_MAX = 50;    // 목록에 보여 줄 가까운 대여소 수
 const MARKER_MAX = 150; // 지도에 한 번에 그릴 핀 수
 const DEFAULT_POS = [37.5251, 126.9280]; // 위치를 알 수 없을 때의 기준: 여의도
 
+/* 위치 사용 확인: 현재 위치를 쓸 때마다 먼저 이 창으로 물어봅니다.
+   (브라우저 자체의 위치 권한 창은 브라우저가 기억하므로, 사이트에서 매번 한 번 더 확인합니다.) */
+let locAsk = null;
+function askLocation() {
+  if (locAsk) return locAsk;
+  locAsk = new Promise(resolve => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'pay-dialog loc-dialog';
+    dlg.setAttribute('aria-labelledby', 'loc-title');
+    dlg.innerHTML = `<h3 id="loc-title">내 위치를 사용할까요?</h3>
+      <p>가까운 대여소를 보여 드리기 위해 현재 위치를 한 번 확인해요. 이 사이트는 위치를 저장하지 않아요.</p>
+      <div class="loc-btns"><button type="button" class="btn ghost" data-loc="no">허용 안 함</button><button type="button" class="btn" data-loc="yes">허용</button></div>`;
+    let done = false;
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      removeEventListener('hashchange', away);
+      if (dlg.open) dlg.close();
+      dlg.remove();
+      locAsk = null;
+      resolve(ok);
+    };
+    const away = () => finish(false); // 다른 화면으로 이동하면 닫습니다.
+    dlg.addEventListener('click', e => {
+      const b = e.target.closest('[data-loc]');
+      if (b) finish(b.dataset.loc === 'yes');
+    });
+    dlg.addEventListener('cancel', e => { e.preventDefault(); finish(false); }); // Esc
+    addEventListener('hashchange', away);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    dlg.querySelector('[data-loc="yes"]').focus();
+  });
+  return locAsk;
+}
+
 const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/';
 let leafletLoading = null;
 function loadLeaflet() {
@@ -284,27 +320,32 @@ function initStations(root) {
   }
 
   function findMe(byUser) {
-    const fail = () => {
+    const fail = (msg) => {
       locate.classList.remove('busy');
-      base.textContent = byUser ? '위치를 확인할 수 없어요. 여의도 기준으로 보여드려요.' : '여의도 기준 · 가까운 순';
+      base.textContent = msg || (byUser ? '위치를 확인할 수 없어요. 여의도 기준으로 보여드려요.' : '여의도 기준 · 가까운 순');
     };
     if (!navigator.geolocation) return fail();
     locate.classList.add('busy');
-    base.textContent = '현재 위치 확인 중…';
-    navigator.geolocation.getCurrentPosition(p => {
+    base.textContent = '위치 사용 여부 확인 중…';
+    askLocation().then(ok => {
       if (!app.isConnected) return;
-      locate.classList.remove('busy');
-      origin = [p.coords.latitude, p.coords.longitude];
-      hasLoc = true;
-      base.textContent = '현재 위치 기준 · 가까운 순';
-      if (stationMap) {
-        if (me) me.remove();
-        me = L.marker(origin, { title: '현재 위치', icon: L.divIcon({ className: 'me-pin', iconSize: [18, 18] }) }).addTo(stationMap);
-      }
-      picked = null;
-      draw();
-      moveTo(origin);
-    }, fail, { enableHighAccuracy: true, timeout: 8000 });
+      if (!ok) return fail('위치 사용을 허용하지 않아 여의도 기준으로 보여드려요.');
+      base.textContent = '현재 위치 확인 중…';
+      navigator.geolocation.getCurrentPosition(p => {
+        if (!app.isConnected) return;
+        locate.classList.remove('busy');
+        origin = [p.coords.latitude, p.coords.longitude];
+        hasLoc = true;
+        base.textContent = '현재 위치 기준 · 가까운 순';
+        if (stationMap) {
+          if (me) me.remove();
+          me = L.marker(origin, { title: '현재 위치', icon: L.divIcon({ className: 'me-pin', iconSize: [18, 18] }) }).addTo(stationMap);
+        }
+        picked = null;
+        draw();
+        moveTo(origin);
+      }, () => fail(), { enableHighAccuracy: true, timeout: 8000 });
+    });
   }
 
   app.addEventListener('click', e => {
@@ -569,21 +610,24 @@ function initHomeStations() {
   input.addEventListener('input', () => { picked = null; draw(); });
   root.querySelector('.near-search').addEventListener('submit', e => { e.preventDefault(); picked = null; draw(); });
   root.querySelector('.near-more').addEventListener('click', () => { openStationId = picked; });
-  locate.addEventListener('click', () => { // 위치 권한은 버튼을 눌렀을 때만 요청
-    const fail = () => { base.textContent = '위치를 확인할 수 없어 여의도 기준으로 보여드려요.'; };
+  locate.addEventListener('click', () => { // 위치 권한은 버튼을 눌렀을 때만, 그것도 매번 먼저 물어봅니다
+    const fail = msg => { base.textContent = msg || '위치를 확인할 수 없어 여의도 기준으로 보여드려요.'; };
     if (!navigator.geolocation) return fail();
-    base.textContent = '현재 위치 확인 중…';
-    navigator.geolocation.getCurrentPosition(p => {
-      origin = [p.coords.latitude, p.coords.longitude];
-      base.textContent = '현재 위치 기준';
-      input.value = '';
-      picked = null;
-      if (map) {
-        if (me) me.remove();
-        me = L.marker(origin, { title: '현재 위치', icon: L.divIcon({ className: 'me-pin', iconSize: [18, 18] }) }).addTo(map);
-      }
-      draw();
-    }, fail, { enableHighAccuracy: true, timeout: 8000 });
+    askLocation().then(ok => {
+      if (!ok) return fail('위치 사용을 허용하지 않아 여의도 기준으로 보여드려요.');
+      base.textContent = '현재 위치 확인 중…';
+      navigator.geolocation.getCurrentPosition(p => {
+        origin = [p.coords.latitude, p.coords.longitude];
+        base.textContent = '현재 위치 기준';
+        input.value = '';
+        picked = null;
+        if (map) {
+          if (me) me.remove();
+          me = L.marker(origin, { title: '현재 위치', icon: L.divIcon({ className: 'me-pin', iconSize: [18, 18] }) }).addTo(map);
+        }
+        draw();
+      }, () => fail(), { enableHighAccuracy: true, timeout: 8000 });
+    });
   });
 
   draw();
