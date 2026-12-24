@@ -2,7 +2,7 @@
    아이디만 화면 표시용으로 메모리에 잠시 들고 있습니다. (새로고침하면 사라짐) */
 const ID_RULE = /^[A-Za-z0-9_]{4,16}$/;
 
-const authNotice = '<p class="auth-notice">포트폴리오용 비공식 시안이에요. <b>실제로 쓰는 아이디·비밀번호는 입력하지 마세요.</b></p>';
+const authNotice = '<p class="auth-notice">포트폴리오용 비공식 시안이에요.<br><b>실제로 쓰는 아이디·비밀번호는 입력하지 마세요.</b></p>';
 const field = (name, label, type, extra = '') => `
   <label class="auth-field">${label}
     <input name="${name}" type="${type}" autocomplete="off" ${extra}>

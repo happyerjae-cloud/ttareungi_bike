@@ -32,11 +32,11 @@ function signIn(id){
 /* 03 모바일 메뉴 */
 menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'));
 
-const shapes=[
-'<rect x="44" y="6" width="66" height="106" rx="13" fill="white"></rect><path d="M70 16h14M71 102h12"></path><g transform="rotate(-13 100 64)"><rect x="58" y="39" width="92" height="54" rx="8" fill="#ffd65a"></rect><path d="M124 40v53" stroke-dasharray="4 6"></path><path d="m76 65 10 10 19-20"></path></g>',
-'<path d="M14 41 62 23l47 17 38-16v66l-38 16-47-17-48 17Z" fill="white"></path><path d="M62 24v65m47-48v64M18 74l44-18 46 20 36-18" stroke="#79c9f5"></path><path d="M86 83Q28 15 86 8q58 7 0 75Z" fill="#237751"></path><circle cx="86" cy="35" r="11" fill="white"></circle>',
-'<rect x="44" y="5" width="72" height="110" rx="12" fill="white"></rect><path d="M71 15h18M76 106h8"></path><path d="M58 31h15v15H58zM88 31h15v15H88zM58 68h15v15H58zM88 69h6v13h10M103 66v5"></path><path d="M28 57h105" stroke="#237751" stroke-width="6"></path>',
-'<path d="M48 59V37a31 31 0 0 1 62 0v22" stroke-width="12"></path><rect x="34" y="44" width="90" height="65" rx="14" fill="#237751"></rect><path d="m58 75 14 14 27-30" stroke="white" stroke-width="8"></path><path d="M130 28l9-10m-4 22 15-2" stroke="#eaac00"></path>'];
+const shapes=[ // 홈 타임라인(index.html)과 같은 그림
+'<rect x="47" y="6" width="66" height="108" rx="13" fill="white"></rect><path d="M71 17h18M74 103h12"></path><g transform="rotate(-8 106 68)"><rect x="66" y="44" width="80" height="48" rx="8" fill="#ffd65a"></rect><path d="M124 46v44" stroke-dasharray="3 7"></path><path d="m82 68 9 9 17-18"></path></g>',
+'<path d="M14 54 58 40l44 14 44-14v60l-44 14-44-14-44 14Z" fill="white"></path><path d="M58 40v60m44-46v60" ></path><path d="M14 94l44-16 44 14 44-18" stroke="#79c9f5"></path><path d="M80 80C66 64 54 50 54 33a26 26 0 0 1 52 0c0 17-12 31-26 47Z" fill="#237751"></path><circle cx="80" cy="33" r="10" fill="white"></circle>',
+'<rect x="47" y="6" width="66" height="108" rx="13" fill="white"></rect><path d="M71 17h18M74 103h12"></path><path d="M61 31h14v14H61zM85 31h14v14H85zM61 68h14v14H61zM85 68h5v5h-5zM94 77h5v5h-5zM94 68h5"></path><path d="M32 56.5h96" stroke="#237751" stroke-width="6"></path>',
+'<path d="M49 59V37a31 31 0 0 1 62 0v22" stroke-width="12"></path><rect x="35" y="47" width="90" height="65" rx="14" fill="#237751"></rect><path d="m59 78 14 14 27-30" stroke="white" stroke-width="8"></path><path d="M130 30l9-10m-4 22 15-2" stroke="#eaac00"></path>'];
 const steps=[
 ['이용권 준비','따릉이 앱에서 이용할 시간에 맞춰 이용권을 구매하세요.','가끔 탄다면 일일권, 자주 탄다면 정기권을 살펴보세요. 기본시간은 한 번 빌릴 때마다 적용됩니다.'],
 ['대여소 찾기','앱 지도에서 가까운 대여소와 대여 가능한 자전거 수를 확인하세요.','출발지와 목적지 주변의 대여소를 모두 찾아두세요. 이동하는 동안 수량이 바뀔 수 있어요.'],
@@ -44,12 +44,27 @@ const steps=[
 ['반납하기','대여소에 자전거를 세우고 뒷바퀴 잠금장치를 내린 뒤 반납 완료 알림을 확인하세요.','앱에 대여 중으로 표시되면 반납이 끝나지 않았을 수 있어요. 자전거 번호와 대여소 이름을 확인해 고객센터에 문의하세요.']];
 const guideNav=cur=>`<ol class="gd-steps" aria-label="이용 방법 단계" style="--si:${cur}">${steps.map(([a],i)=>`<li><a href="#guide/${i}"${i===cur?' aria-current="step"':''}><svg viewBox="0 0 160 120" aria-hidden="true" stroke="#103d32" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${shapes[i]}</svg><span class="gd-t"><i>0${i+1}</i><b class="lg">${a}</b><b class="sm">${['준비','찾기','대여','반납'][i]}</b></span>${i===cur?'<span class="sr-only"> (현재 단계)</span>':''}</a></li>`).join('')}</ol>`;
 
-const faq=[
-['처음 빌린 곳에 반납해야 하나요?','다른 따릉이 대여소에도 반납할 수 있어요. 반납 완료 알림까지 꼭 확인하세요.'],
-['1시간권은 하루에 한 번만 쓸 수 있나요?','이용권 유효기간에는 기본시간 안에 반납하고 다시 빌릴 수 있어요. 기본시간을 초과하면 추가 요금이 발생할 수 있어요.'],
-['반납 알림이 오지 않으면 어떻게 하나요?','앱에서 대여 상태를 확인하세요. 대여 중으로 표시되면 대여소와 자전거 번호를 확인하고 공식 고객센터에 문의하세요.'],
-['지도에 보이는 수량은 실제 수량인가요?','이 시안은 예시 데이터를 사용합니다. 실제 대여 가능 수량은 따릉이 앱에서 확인하세요.']];
-const qHtml=n=>faq.slice(0,n).map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+/* 자주 묻는 질문 서브페이지: 데이터는 js/faq-data.js */
+const faqHtml=()=>`<p>궁금한 내용을 검색하거나 분류를 골라 보세요.</p>
+  <div class="fq-search" role="search"><input type="search" id="fq-q" placeholder="검색어를 입력하세요 (예: 환불, 잠금)" aria-label="질문 검색"></div>
+  <div class="fq-cats" role="group" aria-label="질문 분류">${['전체',...FAQ_CATS].map((c,i)=>`<button type="button" class="cl-chip" data-cat="${i?c:''}" aria-pressed="${!i}">${c} <span>${i?FAQ_DATA.filter(f=>f[0]===c).length:FAQ_DATA.length}</span></button>`).join('')}</div>
+  <p class="fq-count" aria-live="polite"></p>
+  <div class="fq-list">${FAQ_DATA.map(([c,q,a])=>`<details data-cat="${c}"><summary><span><small>${c}</small>${q}</span></summary><p>${a}</p></details>`).join('')}</div>
+  <p class="fq-empty" hidden>검색 결과가 없어요. 다른 검색어를 입력해 보세요.</p>`;
+function bindFaq(){
+  const input=page.querySelector('#fq-q'),chips=[...page.querySelectorAll('.fq-cats button')],items=[...page.querySelectorAll('.fq-list details')];
+  const count=page.querySelector('.fq-count'),empty=page.querySelector('.fq-empty');
+  const norm=t=>t.toLowerCase().replace(/\s/g,'');
+  let cat='';
+  const run=()=>{
+    const q=norm(input.value);let n=0;
+    items.forEach(d=>{const show=(!cat||d.dataset.cat===cat)&&(!q||norm(d.textContent).includes(q));d.hidden=!show;if(show)n++;});
+    count.textContent=`질문 ${n}개`;empty.hidden=n>0;
+  };
+  input.addEventListener('input',run);
+  chips.forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.cat;chips.forEach(x=>x.setAttribute('aria-pressed',x===b));run();}));
+  run();
+}
 
 
 
@@ -59,19 +74,63 @@ const sentence=t=>{const one=t.replace(/\s+/g,' ').trim(),m=one.match(/^.{15,110
 const courses=SISUL_COURSES.map(c=>{
   const mins=Math.max(10,Math.round(c.dist*6/5)*5);
   const short=x=>x.replace(/^\d+\s*\.?\s*/,'').replace(/\s*\(.*?\)/g,'').trim();
-  return {t:c.name,tag:`${short(c.start)} → ${short(c.end)}`,lede:sentence(c.text),dist:`약 ${c.dist}km`,time:mins>=60?`${Math.floor(mins/60)}시간${mins%60?' '+mins%60+'분':''} 안팎`:`${mins}분 안팎`,min:mins,area:c.district,
+  return {t:c.name,tag:`${short(c.start)} → ${short(c.end)}`,lede:sentence(c.text),dist:`약 ${c.dist}km`,time:mins>=60?`${Math.floor(mins/60)}시간${mins%60?' '+mins%60+'분':''} 안팎`:`${mins}분 안팎`,min:mins,km:Number(c.dist),area:c.district,
     text:c.text,imgs:c.imgs,start:c.start,mid:c.mid,end:c.end,path:c.path,map:c.map,n:c.n}}); // 소요 시간은 시속 10km 기준 예시
 const artImg=(c,i)=>`<div class="art has-img"><img src="${c.imgs[0]}" alt="${c.t} 코스 사진" loading="lazy"><span class="no">${String(i+1).padStart(2,'0')}</span></div>`;
 const metaChips=c=>`<div class="meta"><span>${c.dist}</span><span>${c.time}</span><span>${c.area}</span></div>`;
 const courseCard=(c,i)=>`<a class="mcard" href="#course/${i}">${artImg(c,i)}<span class="kicker">${c.tag}</span><h3>${c.t}</h3><p>${c.lede}</p>${metaChips(c)}</a>`;
 const SRC_NOTE='코스명·사진·설명은 「서울을 따라서! 따릉이길 시민추천 공모전」에 참여한 시민이 작성한 내용이며, 출처는 서울시설공단 따릉이길 20코스 안내입니다. 소요 시간은 시속 10km 기준의 대략적인 예시예요. 실제 코스와 안전 수칙은 현장 표지와 안내를 따라 주세요.';
+/* 코스 목록 상단 추천: 기존 코스 데이터에서 숲길·한강·야경 사진이 실제로 맞는 코스를 골랐습니다. */
+const CL_PICK={big:0,han:8,night:10};
+const clCard=(c,i)=>`<a class="cl-card" href="#course/${i}"><div class="cl-card-img"><img src="${c.imgs[0]}" alt="${c.t} 코스 사진" width="1200" height="685" loading="lazy"></div><h3>${c.t}</h3><p>${c.lede}</p><div class="cl-meta"><span>${c.dist}</span><span>${c.time}</span><span>${c.area}</span></div></a>`;
+/* 코스 목록: 지역·거리 필터와 '더 보기'(6개씩). 페이지를 새로 고치지 않고 이 영역만 다시 그립니다. */
+function bindCourses(root){
+  const grid=root.querySelector('.cl-grid');if(!grid)return;
+  const st={area:'all',dist:'all',n:6},STEP=6;
+  const count=root.querySelector('.cl-count'),empty=root.querySelector('.cl-empty'),more=root.querySelector('.cl-more-btn'),mw=root.querySelector('.cl-morewrap');
+  const okDist=c=>st.dist==='all'||(Number.isFinite(c.km)&&(st.dist==='s'?c.km<=5:st.dist==='m'?c.km>5&&c.km<=10:c.km>10));
+  const list=()=>courses.map((c,i)=>[c,i]).filter(([c])=>(st.area==='all'||c.area===st.area)&&okDist(c));
+  function draw(append){
+    const all=list(),show=all.slice(0,st.n);
+    if(append)grid.insertAdjacentHTML('beforeend',show.slice(grid.children.length).map(([c,i])=>clCard(c,i)).join(''));
+    else grid.innerHTML=show.map(([c,i])=>clCard(c,i)).join('');
+    revealIn('.cl-card');
+    count.textContent=`전체 ${courses.length}개 중 ${all.length}개 코스 · ${show.length}개 표시`;
+    empty.hidden=all.length>0;mw.hidden=show.length>=all.length;
+    const left=all.length-show.length;more.textContent=left>0?`코스 더 보기 (${Math.min(left,STEP)}개)`:'코스 더 보기';
+    root.querySelectorAll('.cl-chip[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.f]===b.dataset.v)));
+  }
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('.cl-chip,.cl-more-btn');if(!b)return;
+    if(b.classList.contains('cl-more-btn')){st.n+=STEP;draw(true)}
+    else if(b.classList.contains('cl-reset')){st.area=st.dist='all';st.n=STEP;draw(false)}
+    else{st[b.dataset.f]=b.dataset.v;st.n=STEP;draw(false)}
+  });
+  draw(false);
+  revealIn('.cl-head small,.cl-head h2,.cl-head p,.cl-big,.cl-sm,.cl-all-h,.cl-filters,.cl-morewrap,.cl-sec>.note');
+}
 function courseHtml(v){
   const idx=/^\d+$/.test(v||'')&&+v<courses.length?+v:-1;
   if(idx<0){
-    const [f,...rest]=courses;
-    return `<section><div class="mag-head"><div><small>SEOUL BIKE MAGAZINE</small><h2>라이딩 코스 추천</h2></div><span class="vol">서울 따릉이길 ${courses.length}코스</span></div>
-    <a class="feature" href="#course/0">${artImg(f,0)}<div class="txt"><span class="kicker">COVER STORY · ${f.tag}</span><h3>${f.t}</h3><p>${f.lede}</p>${metaChips(f)}<span class="more-link">이야기 읽기 →</span></div></a>
-    <div class="mgrid">${rest.map((c,j)=>courseCard(c,j+1)).join('')}</div>
+    const big=courses[CL_PICK.big],han=courses[CL_PICK.han],night=courses[CL_PICK.night];
+    const info=c=>`${c.dist} · ${c.time}`;
+    const sm=(c,i,cat)=>`<a class="cl-sm" href="#course/${i}"><div class="cl-sm-img"><img src="${c.imgs[0]}" alt="${c.t} 코스 사진" width="1200" height="685" loading="lazy"></div><div class="cl-sm-t"><span class="cl-cat">${cat}</span><h3>${c.t}</h3><span class="cl-info">${info(c)}</span><span class="cl-go">코스 보기 →</span></div></a>`;
+    return `<section class="cl-sec">
+    <div class="cl-head"><small>SEOUL BIKE MAGAZINE</small><h2>오늘은 어떤 서울을 달릴까요?</h2><p>숲길부터 한강 야경까지, 마음에 드는 풍경을 골라보세요.</p></div>
+    <div class="cl-pick">
+      <a class="cl-big" href="#course/${CL_PICK.big}"><img src="${big.imgs[0]}" alt="${big.t} 코스 사진" width="1200" height="685" fetchpriority="high"><div class="cl-big-t"><span class="cl-cat">숲길 라이딩</span><h3>${big.t}</h3><p>${big.lede}</p><span class="cl-info">${info(big)}</span><span class="cl-go">코스 자세히 보기 →</span></div></a>
+      <div class="cl-side">${sm(han,CL_PICK.han,'한강 라이딩')}${sm(night,CL_PICK.night,'야경 라이딩')}</div>
+    </div>
+    <div class="cl-all">
+      <div class="cl-all-h"><h3>전체 코스 둘러보기</h3><p class="cl-count" aria-live="polite"></p></div>
+      <div class="cl-filters">
+        <div class="cl-fg" role="group" aria-label="지역"><span class="cl-fl">지역</span>${[['all','전체'],['강북','강북'],['강남','강남']].map(([v,t])=>`<button type="button" class="cl-chip" data-f="area" data-v="${v}" aria-pressed="${v==='all'}">${t}</button>`).join('')}</div>
+        <div class="cl-fg" role="group" aria-label="거리"><span class="cl-fl">거리</span>${[['all','전체'],['s','5km 이하'],['m','5km 초과~10km 이하'],['l','10km 초과']].map(([v,t])=>`<button type="button" class="cl-chip" data-f="dist" data-v="${v}" aria-pressed="${v==='all'}">${t}</button>`).join('')}</div>
+      </div>
+      <div class="cl-grid"></div>
+      <div class="cl-empty" hidden><p>조건에 맞는 코스가 없습니다.</p><button type="button" class="cl-chip cl-reset">필터 초기화</button></div>
+      <div class="cl-morewrap"><button type="button" class="btn cl-more-btn">코스 더 보기</button></div>
+    </div>
     <p class="note">${SRC_NOTE}</p></section>`;
   }
   const c=courses[idx],p=courses[idx-1],n=courses[idx+1];
@@ -366,6 +425,7 @@ function render(){
     initMypage(page);
   }else if(k==='course'){
     page.innerHTML=courseHtml(v);
+    bindCourses(page);
   }else{
     const body={
       guide:`<p class="gd-lead">이용권 준비부터 반납까지, 4단계로 알아보세요.</p>${guideNav(i)}<div class="g-flow">${[0,1,2,3].map(n=>`<div class="g-step" id="step-${n}" data-i="${n}">${guideDetail(n)}</div>`).join('')}</div>`,
@@ -381,15 +441,17 @@ function render(){
       <div class="pass-block"><h3>환불 안내 (사용을 시작한 이용권)</h3><div class="pass-scroll"><table><thead><tr><th scope="col">이용권</th><th scope="col">환불 신청 가능 기한</th></tr></thead><tbody><tr><th scope="row">일일권</th><td>사용 후 환불 불가</td></tr><tr><th scope="row">정기권 7일</th><td>이용 개시일부터 2일 이내</td></tr><tr><th scope="row">정기권 30일</th><td>이용 개시일부터 7일 이내</td></tr><tr><th scope="row">정기권 180일</th><td>이용 개시일부터 60일 이내</td></tr><tr><th scope="row">정기권 365일</th><td>이용 개시일부터 150일 이내</td></tr></tbody></table></div><p>환불액은 경과 기간에 따라 달라지며, 기한 안이어도 없을 수 있어요. 앱의 <b>내 정보 → 내 이용권</b>에서 신청해요.</p></div>
       <div class="pass-block"><h3>가족권</h3><p>만 13세 미만 어린이가 보호자 감독 아래 이용하는 별도 제도예요. 가족 인증이 필요하며, 요금과 대상 범위는 앱의 최신 안내를 확인하세요.</p></div>
       <p class="pass-src">2026.12.21 확인 · 서울시·서울시설공단 공개 안내 기준. 요금과 정책은 바뀔 수 있으니 구매 전 최신 안내를 확인하세요.</p>`,
-      help:`<p>대여와 반납 중 궁금한 내용을 선택하세요.</p>${qHtml(4)}<p>문제가 해결되지 않으면 공식 사이트의 고객센터를 이용하세요.</p>`}[k];
+      help:`${faqHtml()}<p>문제가 해결되지 않으면 공식 사이트의 고객센터를 이용하세요.</p>`}[k];
     const n=Object.keys(pages).indexOf(k)+1;
     page.innerHTML=`<section${k==='guide'?' class="guide-sec"':''}><small>SEOUL BIKE　/　0${n}</small><h2>${pages[k]}</h2>${body}</section>`;
+    if(k==='help')bindFaq();
     if(k==='pass'){ // 홈의 추천 영역을 그대로 복사해 사용
       const box=document.querySelector('#pass-rec');
       const copy=document.querySelector('#rec .rec-wrap').cloneNode(true);
       copy.classList.remove('rv','in');copy.querySelectorAll('.rv').forEach(el=>el.classList.remove('rv','in')); // 홈의 스크롤 모션 클래스(투명)가 복사돼 비어 보이던 문제
       box.appendChild(copy);
       bindRec(box);
+      revealPass();
     }
   }
   if(k==='guide'){
@@ -410,7 +472,9 @@ function render(){
    단계 메뉴·'다음' 버튼을 누르면 해당 단계로 부드럽게 이동합니다. */
 /* 이용 방법: 내용이 화면에 들어올 때 아래에서 위로, 시간차를 두고 올라옵니다. (홈과 같은 .rv 모션) */
 let guideIO=null;
-function revealGuide(){
+function revealGuide(){ revealIn('.g-flow .g-scene,.g-flow .g-body>*,.g-flow .g-do li,.g-flow .g-extra>h3,.g-flow .sf-sub,.g-flow .g-card,.g-flow .sf-card,.g-flow .g-extra>a,.g-flow .g-lock>*'); }
+function revealPass(){ revealIn('#view-page .pass-title,#view-page section>p,#view-page #pass-rec,#view-page .two article,#view-page .pass-block,#view-page .pass-src'); }
+function revealIn(sel){
   if(reduceMotion.matches||!('IntersectionObserver' in window))return;
   if(!guideIO)guideIO=new IntersectionObserver(es=>{
     const vis=es.filter(e=>e.isIntersecting).map(e=>e.target)
@@ -422,7 +486,7 @@ function revealGuide(){
       setTimeout(()=>el.style.removeProperty('--d'),1600);
     });
   },{threshold:.1,rootMargin:'0px 0px -6% 0px'});
-  document.querySelectorAll('.g-flow .g-scene,.g-flow .g-body>*,.g-flow .g-do li,.g-flow .g-extra>h3,.g-flow .sf-sub,.g-flow .g-card,.g-flow .sf-card,.g-flow .g-extra>a,.g-flow .g-lock>*')
+  document.querySelectorAll(sel)
     .forEach(el=>{
       if(el.classList.contains('rv'))return;
       if(el.matches('ol'))return; // 목록은 항목별로 따로 올라오게 둡니다.
@@ -472,8 +536,14 @@ function drawRec(root){
   if(!isDay&&three.checked)recForm.querySelector('[name="hour"][value="2"]').checked=true;
   const hour=+recForm.querySelector('[name="hour"]:checked').value;
   const limit=hour*60-10; // 반납 여유 10분
-  let ids=t.routes.filter(i=>courses[i].min<=limit);
-  if(!ids.length)ids=[13,11,8].filter(i=>courses[i].min<=limit);
+  /* 선택한 시간에 알맞은 경로: 반납 여유를 뺀 시간 안에서 시간의 45% 이상을 달리는 코스를 우선하고,
+     같은 조건이면 이용 방식에 맞춰 골라 둔 코스(t.routes)를 먼저 보여 줍니다. 시간을 바꾸면 경로도 달라집니다. */
+  const pref=i=>{const k=t.routes.indexOf(i);return k<0?99:k};
+  const fit=courses.map((c,i)=>i).filter(i=>courses[i].min<=limit);
+  const lo=limit*.45;
+  const inRange=fit.filter(i=>courses[i].min>=lo).sort((a,b)=>pref(a)-pref(b)||courses[b].min-courses[a].min);
+  const below=fit.filter(i=>courses[i].min<lo).sort((a,b)=>courses[b].min-courses[a].min||pref(a)-pref(b));
+  const ids=[...inRange,...below];
   const name=(isDay?'일일권':`정기권 ${t.pass}일`)+` · 1회 ${hour}시간`;
   const same=isDay?'':`<p>같은 ${hour}시간 일일권(${won(passPrice.day[hour-1])})과 비교하면 ${t.pass}일 중 ${+(passPrice[t.pass][hour-1]/passPrice.day[hour-1]).toFixed(1)}일 넘게 탈 때 정기권이 더 저렴해요.</p>`;
   const warn=isDay?'':'<p class="rec-warn">정기권에는 3시간권이 없어요. 3시간을 이어 타려면 일일권을 선택하세요.</p>';
@@ -491,7 +561,7 @@ function drawRec(root){
   // 추천 경로는 오른쪽 카드 밖, 추천 영역 아래에 카드로 보여 줍니다.
   let sec=root.querySelector('.rec-routes-sec');
   if(!sec){sec=document.createElement('div');sec.className='rec-routes-sec';root.appendChild(sec)}
-  sec.innerHTML=`<h3 class="pass-title">${hour}시간 안에 달리기 좋은 경로 <small>(예시)</small></h3><div class="rr-grid">${ids.slice(0,3).map(i=>courseCard(courses[i],i)).join('')}</div><a class="btn" href="#stations">출발 대여소 찾기</a>`;
+  sec.innerHTML=`<h3 class="pass-title">${hour}시간 안에 달리기 좋은 경로 <small>(예시)</small></h3><div class="rr-grid">${ids.slice(0,3).map(i=>courseCard(courses[i],i)).join('')}</div>`;
   root.querySelectorAll('[data-pay]').forEach(b=>{b.onclick=()=>openPay(b.dataset.pay,name,price)});
 }
 
@@ -638,4 +708,24 @@ onhashchange=render;render();
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-open-station]');
   if(a&&stationById.has(+a.dataset.openStation))openStationId=+a.dataset.openStation;
+});
+
+/* 홈 자주 묻는 질문: 답변이 스르륵 열리고 닫힙니다. (동작 줄이기 설정에서는 바로 열림) */
+document.querySelectorAll('#view-home .faq-wrap details').forEach(d=>{
+  const q=d.querySelector('summary');
+  let anim=null,opening=false;
+  q.addEventListener('click',e=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    e.preventDefault();
+    const from=d.offsetHeight; // 움직이는 중에 다시 누르면 지금 높이에서 이어감
+    const open=anim?!opening:!d.open;
+    anim?.cancel();
+    opening=open;d.open=true;
+    const full=d.offsetHeight;
+    const cs=getComputedStyle(d);
+    const closed=q.offsetHeight+['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((n,k)=>n+parseFloat(cs[k]),0);
+    d.style.overflow='hidden';
+    anim=d.animate({height:[from+'px',(open?full:closed)+'px']},{duration:320,easing:'ease'});
+    anim.onfinish=()=>{anim=null;d.open=open;d.style.overflow=''};
+  });
 });
